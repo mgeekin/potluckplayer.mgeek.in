@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "potluck_player"
+version = "0.4.0"
+description = "A skinnable media player for Linux, Windows and macOS, inspired by KMPlayer and Daum PotPlayer (PySide6 + libmpv)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Prateek Raj Gautam", email = "prateekrajgautam@gmail.com" }]
+maintainers = [{ name = "Prateek Raj Gautam", email = "prateekrajgautam@gmail.com" }]
+keywords = ["media player", "mpv", "potplayer", "kmplayer", "skins", "qt"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: X11 Applications :: Qt",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS",
+  "Topic :: Multimedia :: Video :: Display",
+]
+dependencies = ["PySide6-Essentials>=6.5", "python-mpv>=1.0"]
+
+[project.urls]
+Homepage = "https://github.com/prateekrajgautam/potluck-player"
+Issues = "https://github.com/prateekrajgautam/potluck-player/issues"
+
+[project.scripts]
+potluck = "potluck_player.cli:main"
+
+[tool.setuptools]
+# defaults/ and assets/ hold data only (no __init__.py); listing them keeps setuptools from warning
+packages = ["potluck_player", "potluck_player.defaults", "potluck_player.assets"]
+
+[tool.setuptools.package-data]
+"potluck_player.defaults" = ["*.json"]
+"potluck_player.assets" = ["*.svg", "*.png"]

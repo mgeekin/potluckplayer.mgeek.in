@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Potluck Player · PotPlayer-like media player with skin support</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #0b0e14;
+      color: #e6edf3;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      padding: 0 24px;
+    }
+
+    /* GitHub top bar */
+    .github-bar {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      width: 100%;
+      padding: 12px 0;
+    }
+
+    .github-bar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .repo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #21262d;
+      padding: 6px 16px 6px 12px;
+      border-radius: 40px;
+      border: 1px solid #30363d;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+
+    .repo-badge:hover {
+      background: #2d333b;
+      border-color: #8b949e;
+    }
+
+    .repo-badge i {
+      color: #f0f6fc;
+      font-size: 1.2rem;
+    }
+
+    .repo-badge .repo-name {
+      font-weight: 600;
+      color: #e6edf3;
+      letter-spacing: 0.3px;
+    }
+
+    .repo-badge .stars {
+      color: #d29922;
+      background: #2d333b;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a {
+      color: #8b949e;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: #e6edf3;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 60px 0 40px;
+    }
+
+    .hero h1 {
+      font-size: 3.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 0%, #b8a0d0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .hero .tagline {
+      font-size: 1.4rem;
+      color: #8b949e;
+      max-width: 720px;
+      margin: 0 auto 24px;
+      font-weight: 300;
+    }
+
+    .accent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #1c1b2b;
+      border: 1px solid #3e2e5a;
+      border-radius: 60px;
+      padding: 6px 22px 6px 16px;
+      margin-bottom: 32px;
+    }
+
+    .accent-badge i {
+      color: #a78bfa;
+      font-size: 1.1rem;
+    }
+
+    .accent-badge span {
+      font-weight: 500;
+      color: #c9d1d9;
+    }
+
+    .accent-badge .skins {
+      color: #c4b5fd;
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin: 36px 0 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: #6d5acf;
+      color: white;
+      border-color: #7c6bd6;
+    }
+
+    .btn-primary:hover {
+      background: #7c6bd6;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(109, 90, 207, 0.35);
+    }
+
+    .btn-secondary {
+      background: #21262d;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+
+    .btn-secondary:hover {
+      background: #30363d;
+      border-color: #8b949e;
+      transform: translateY(-2px);
+    }
+
+    /* Feature cards */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin: 60px 0 40px;
+    }
+
+    .card {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 28px 22px;
+      transition: 0.2s;
+    }
+
+    .card:hover {
+      border-color: #7c6bd6;
+      background: #10161e;
+    }
+
+    .card i {
+      font-size: 2.2rem;
+      margin-bottom: 16px;
+      color: #a78bfa;
+    }
+
+    .card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .card p {
+      color: #8b949e;
+      font-size: 0.95rem;
+    }
+
+    .card .badge {
+      display: inline-block;
+      background: #1e1b2e;
+      color: #c4b5fd;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 14px;
+      border: 1px solid #3e2e5a;
+    }
+
+    /* Status table */
+    .status-section {
+      margin: 50px 0 40px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 28px 30px;
+    }
+
+    .status-section h2 {
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-section h2 i {
+      color: #a78bfa;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0b0e14;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #21262d;
+    }
+
+    .status-item .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2ea043;
+      flex-shrink: 0;
+    }
+
+    .status-item .dot.partial {
+      background: #d29922;
+    }
+
+    .status-item .dot.planned {
+      background: #6e7681;
+    }
+
+    .status-item span {
+      font-size: 0.9rem;
+      color: #c9d1d9;
+    }
+
+    /* Code snippet */
+    .quick-start {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 28px 30px;
+      margin: 30px 0 50px;
+      text-align: left;
+    }
+
+    .quick-start h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      color: #e6edf3;
+    }
+
+    .quick-start h3 i {
+      color: #a78bfa;
+    }
+
+    .code-block {
+      background: #0b0e14;
+      padding: 18px 22px;
+      border-radius: 12px;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.92rem;
+      overflow-x: auto;
+      white-space: pre;
+      border: 1px solid #21262d;
+      color: #c9d1d9;
+      line-height: 1.7;
+    }
+
+    .code-block .comment {
+      color: #8b949e;
+    }
+
+    .code-block .cmd {
+      color: #c4b5fd;
+    }
+
+    .code-block .arg {
+      color: #79c0ff;
+    }
+
+    .code-block .str {
+      color: #a5d6ff;
+    }
+
+    /* footer */
+    footer {
+      width: 100%;
+      border-top: 1px solid #21262d;
+      padding: 30px 0;
+      margin-top: 20px;
+      text-align: center;
+      color: #8b949e;
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: #a78bfa;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .heart {
+      color: #f85149;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 {
+        font-size: 2.4rem;
+      }
+      .hero .tagline {
+        font-size: 1.1rem;
+      }
+      .github-bar .container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 16px;
+      }
+      .btn {
+        padding: 12px 24px;
+        font-size: 1rem;
+      }
+      .quick-start,
+      .status-section {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- GitHub top bar -->
+  <div class="github-bar">
+    <div class="container">
+      <a href="#" class="repo-badge">
+        <i class="fab fa-github"></i>
+        <span class="repo-name">potluck-player</span>
+        <span class="stars"><i class="fas fa-star"></i> 1.2k</span>
+      </a>
+      <div class="nav-links">
+        <a href="#">Docs</a>
+        <a href="#">Issues</a>
+        <a href="#">Releases</a>
+        <a href="#">PRD</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Potluck Player</h1>
+      <p class="tagline">
+        A cross-platform media player that feels like Daum PotPlayer — 
+        with a skinnable frameless window and an advanced control bar.
+      </p>
+      <div class="accent-badge">
+        <i class="fas fa-paint-brush"></i>
+        <span>Loads <span class="skins">.dsf</span> skins · Built-in Potluck VFD skin · Violet accent</span>
+      </div>
+
+      <div class="btn-group">
+        <a href="#" class="btn btn-primary">
+          <i class="fas fa-download"></i> Download v0.4.0
+        </a>
+        <a href="#" class="btn btn-secondary">
+          <i class="fab fa-github"></i> View on GitHub
+        </a>
+      </div>
+
+      <p style="color: #6e7681; font-size: 0.9rem;">
+        <i class="fas fa-code-branch"></i> GPL-3.0-or-later · Linux (AppImage, deb, tar.gz) · Windows (setup.exe, .msi) · NixOS · macOS
+      </p>
+    </section>
+
+    <!-- Feature cards -->
+    <section class="features">
+      <div class="card">
+        <i class="fas fa-palette"></i>
+        <h3>PotPlayer skin support</h3>
+        <p>Load <code>.dsf</code> skins from the user's own files. The built-in "Potluck VFD" skin is original and fully customizable.</p>
+        <span class="badge">.dsf ready</span>
+      </div>
+      <div class="card">
+        <i class="fas fa-sliders-h"></i>
+        <h3>Advanced control bar</h3>
+        <p>Skin-driven layout: A-B repeat, bookmarks, speed, frame step, filters, EQ, track menus and four info pages.</p>
+        <span class="badge">71px bar</span>
+      </div>
+      <div class="card">
+        <i class="fas fa-file-code"></i>
+        <h3>Everything is JSON</h3>
+        <p>Hotkeys, mouse gestures, branding, icons, file associations and macros — all data, not code. Edit, reload, done.</p>
+        <span class="badge">hotkeys.json</span>
+      </div>
+      <div class="card">
+        <i class="fas fa-desktop"></i>
+        <h3>Cross-platform</h3>
+        <p>Built on PySide6 (Qt 6) + libmpv. Plays whatever mpv plays. Linux first, with Windows, macOS and NixOS targets.</p>
+        <span class="badge">Win / Mac / Linux</span>
+      </div>
+    </section>
+
+    <!-- Status overview -->
+    <section class="status-section">
+      <h2><i class="fas fa-check-circle"></i> Project status (v0.4.0)</h2>
+      <div class="status-grid">
+        <div class="status-item">
+          <span class="dot"></span>
+          <span>Playback, playlist, drag-and-drop</span>
+        </div>
+        <div class="status-item">
+          <span class="dot"></span>
+          <span>.dsf skin loader &amp; advanced bar</span>
+        </div>
+        <div class="status-item">
+          <span class="dot"></span>
+          <span>Layered JSON config &amp; --reload</span>
+        </div>
+        <div class="status-item">
+          <span class="dot"></span>
+          <span>Skin switching (live)</span>
+        </div>
+        <div class="status-item">
+          <span class="dot"></span>
+          <span>Linux packages &amp; file associations</span>
+        </div>
+        <div class="status-item">
+          <span class="dot"></span>
+          <span>Single instance &amp; CLI flags</span>
+        </div>
+        <div class="status-item">
+          <span class="dot partial"></span>
+          <span>Windows / Nix / macOS packaging</span>
+        </div>
+        <div class="status-item">
+          <span class="dot partial"></span>
+          <span>Full PotPlayer parity pass</span>
+        </div>
+        <div class="status-item">
+          <span class="dot planned"></span>
+          <span>Global media keys (MPRIS/SMTC)</span>
+        </div>
+        <div class="status-item">
+          <span class="dot planned"></span>
+          <span>File navigator (F12)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick start -->
+    <section class="quick-start">
+      <h3><i class="fas fa-terminal"></i> Quick start</h3>
+      <div class="code-block">
+<span class="comment"># Clone the repository</span>
+<span class="cmd">git clone</span> <span class="arg">https://github.com/potluck-player/potluck-player.git</span>
+<span class="cmd">cd</span> potluck-player
+
+<span class="comment"># Install dependencies (Python 3.11+)</span>
+<span class="cmd">python -m venv</span> .venv
+<span class="cmd">source</span> .venv/bin/activate
+<span class="cmd">pip install</span> PySide6-Essentials python-mpv
+
+<span class="comment"># Run the player</span>
+<span class="cmd">python</span> potluck.py
+
+<span class="comment"># Or build a Linux package</span>
+<span class="cmd">./packaging/linux/build.sh</span>          <span class="comment"># AppImage, .deb, tar.gz</span>
+
+<span class="comment"># Load a custom skin</span>
+<span class="cmd">potluck</span> --skin <span class="str">~/skins/MySkin.dsf</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>
+        <i class="fas fa-code"></i> Built with <i class="fas fa-heart heart"></i> by the Potluck community.
+      </p>
+      <p style="margin-top: 12px; font-size: 0.85rem;">
+        <a href="#">GitHub</a> ·
+        <a href="#">Documentation</a> ·
+        <a href="#">Skin gallery</a> ·
+        <a href="#">Contributing</a>
+      </p>
+      <p style="margin-top: 20px; color: #6e7681;">
+        GPL-3.0-or-later · PotPlayer and KMPlayer are trademarks of their respective owners.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

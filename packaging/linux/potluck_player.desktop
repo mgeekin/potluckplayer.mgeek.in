@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Potluck Player
+GenericName=Media Player
+Comment=PotPlayer-style media player
+Exec=potluck %F
+Icon=potluck_player
+Terminal=false
+Categories=AudioVideo;Player;Video;Audio;
+Keywords=video;audio;movie;music;player;
+MimeType=application/ogg;application/vnd.apple.mpegurl;application/x-mpegurl;audio/aac;audio/flac;audio/mp3;audio/mp4;audio/mpeg;audio/mpegurl;audio/ogg;audio/opus;audio/vnd.wave;audio/wav;audio/x-aac;audio/x-ape;audio/x-flac;audio/x-m4a;audio/x-mpegurl;audio/x-ms-wma;audio/x-opus+ogg;audio/x-wav;video/avi;video/mp2t;video/mp4;video/mpeg;video/ogg;video/quicktime;video/vnd.avi;video/webm;video/x-flv;video/x-m4v;video/x-matroska;video/x-ms-wmv;video/x-msvideo;
+StartupWMClass=potluck_player
