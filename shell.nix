@@ -26,6 +26,5 @@ pkgs.mkShell {
     export PYTHONPATH="$PWD''${PYTHONPATH:+:$PYTHONPATH}"           # run from the repository root
     echo "Potluck Player dev shell. Run it from the source tree:  potluck FILE   (same as: python -m potluck_player FILE)"
     echo "Tests: pytest tests/test_config.py   |   installed copy: ./build-nixos.sh install"
-    potluck
   '';
 }

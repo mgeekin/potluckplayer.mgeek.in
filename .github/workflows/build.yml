@@ -1,0 +1,131 @@
+# Builds and tests every package. Run it by hand (Actions > build > Run workflow), on every push/PR (tests only
+# + Linux + Nix), and on a version tag (v*) to publish a GitHub release with checksums.
+name: build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write            # needed by the release job
+
+jobs:
+  tests:
+    name: unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest PySide6-Essentials python-mpv
+      - run: QT_QPA_PLATFORM=offscreen pytest tests/test_config.py tests/test_windows_registry.py -q
+
+  linux:
+    name: linux (AppImage, deb, tar.gz)
+    runs-on: ubuntu-22.04           # oldest supported glibc: the bundle runs on newer distros too
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-pil libmpv1 ffmpeg xvfb curl binutils libfuse2 \
+            desktop-file-utils shared-mime-info xdg-utils libglib2.0-bin libgl1 libegl1 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-image0 libxcb-render-util0
+      - run: ./build-linux.sh
+      - name: install + double-click tests (AppImage, tarball, deb)
+        run: |
+          for m in appimage tarball; do xvfb-run -a -s "-screen 0 1280x800x24" tests/test_doubleclick.sh "$m"; done
+          sudo -E env "PATH=$PATH" xvfb-run -a -s "-screen 0 1280x800x24" tests/test_doubleclick.sh deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.tar.gz
+
+  windows:
+    name: windows (setup.exe, msi, portable zip)
+    runs-on: windows-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inno Setup and WiX
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          dotnet tool install --global wix --version 5.0.2
+      - name: build
+        shell: pwsh
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          # Inno Setup may not be on PATH in the same step it was installed
+          $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6;$env:USERPROFILE\.dotnet\tools"
+          .\build-windows.ps1 -Msi
+      - name: install, associate, uninstall
+        shell: pwsh
+        run: .\tests\test-installer.ps1 -Msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*-setup.exe
+            dist/*.msi
+            dist/*-windows-portable.zip
+
+  nix:
+    name: nix (flake build + tests)
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - run: nix build "path:$PWD#default" --print-build-logs -o result
+      - run: |
+          result/bin/potluck --version
+          result/bin/potluck --list-actions > /dev/null
+          grep -q "MimeType=video/" result/share/applications/potluck_player.desktop
+          nix develop "path:$PWD" --command python -m pytest tests/test_config.py tests/test_windows_registry.py -q
+      - run: nix flake check "path:$PWD" --no-build
+
+  macos:
+    name: macos (dmg, experimental)
+    runs-on: macos-14
+    needs: tests
+    continue-on-error: true         # never run by the maintainers yet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: packaging/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: "dist/*.dmg" }
+
+  release:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, nix]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - run: |
+          cd artifacts && find . -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.tar.gz' -o -name '*.exe' \
+            -o -name '*.msi' -o -name '*.zip' -o -name '*.dmg' \) -exec mv {} . \; 
+          sha256sum *.AppImage *.deb *.tar.gz *.exe *.msi *.zip *.dmg 2>/dev/null | tee SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.AppImage
+            artifacts/*.deb
+            artifacts/*.tar.gz
+            artifacts/*.exe
+            artifacts/*.msi
+            artifacts/*.zip
+            artifacts/*.dmg
+            artifacts/SHA256SUMS

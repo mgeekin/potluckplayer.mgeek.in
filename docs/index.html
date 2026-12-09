@@ -1,575 +1,167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Potluck Player · PotPlayer-like media player with skin support</title>
-  <!-- Font Awesome for icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-      background: #0b0e14;
-      color: #e6edf3;
-      line-height: 1.6;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .container {
-      max-width: 1100px;
-      width: 100%;
-      padding: 0 24px;
-    }
-
-    /* GitHub top bar */
-    .github-bar {
-      background: #161b22;
-      border-bottom: 1px solid #30363d;
-      width: 100%;
-      padding: 12px 0;
-    }
-
-    .github-bar .container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .repo-badge {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #21262d;
-      padding: 6px 16px 6px 12px;
-      border-radius: 40px;
-      border: 1px solid #30363d;
-      transition: 0.2s;
-      text-decoration: none;
-    }
-
-    .repo-badge:hover {
-      background: #2d333b;
-      border-color: #8b949e;
-    }
-
-    .repo-badge i {
-      color: #f0f6fc;
-      font-size: 1.2rem;
-    }
-
-    .repo-badge .repo-name {
-      font-weight: 600;
-      color: #e6edf3;
-      letter-spacing: 0.3px;
-    }
-
-    .repo-badge .stars {
-      color: #d29922;
-      background: #2d333b;
-      padding: 2px 10px;
-      border-radius: 30px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 20px;
-      font-size: 0.95rem;
-    }
-
-    .nav-links a {
-      color: #8b949e;
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-
-    .nav-links a:hover {
-      color: #e6edf3;
-    }
-
-    /* Hero */
-    .hero {
-      text-align: center;
-      padding: 60px 0 40px;
-    }
-
-    .hero h1 {
-      font-size: 3.8rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      background: linear-gradient(135deg, #ffffff 0%, #b8a0d0 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin-bottom: 16px;
-    }
-
-    .hero .tagline {
-      font-size: 1.4rem;
-      color: #8b949e;
-      max-width: 720px;
-      margin: 0 auto 24px;
-      font-weight: 300;
-    }
-
-    .accent-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: #1c1b2b;
-      border: 1px solid #3e2e5a;
-      border-radius: 60px;
-      padding: 6px 22px 6px 16px;
-      margin-bottom: 32px;
-    }
-
-    .accent-badge i {
-      color: #a78bfa;
-      font-size: 1.1rem;
-    }
-
-    .accent-badge span {
-      font-weight: 500;
-      color: #c9d1d9;
-    }
-
-    .accent-badge .skins {
-      color: #c4b5fd;
-      font-weight: 600;
-    }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      justify-content: center;
-      margin: 36px 0 24px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 32px;
-      border-radius: 40px;
-      font-weight: 600;
-      font-size: 1.1rem;
-      text-decoration: none;
-      transition: all 0.2s ease;
-      border: 1px solid transparent;
-    }
-
-    .btn-primary {
-      background: #6d5acf;
-      color: white;
-      border-color: #7c6bd6;
-    }
-
-    .btn-primary:hover {
-      background: #7c6bd6;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(109, 90, 207, 0.35);
-    }
-
-    .btn-secondary {
-      background: #21262d;
-      color: #e6edf3;
-      border-color: #30363d;
-    }
-
-    .btn-secondary:hover {
-      background: #30363d;
-      border-color: #8b949e;
-      transform: translateY(-2px);
-    }
-
-    /* Feature cards */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-      margin: 60px 0 40px;
-    }
-
-    .card {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 20px;
-      padding: 28px 22px;
-      transition: 0.2s;
-    }
-
-    .card:hover {
-      border-color: #7c6bd6;
-      background: #10161e;
-    }
-
-    .card i {
-      font-size: 2.2rem;
-      margin-bottom: 16px;
-      color: #a78bfa;
-    }
-
-    .card h3 {
-      font-size: 1.4rem;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .card p {
-      color: #8b949e;
-      font-size: 0.95rem;
-    }
-
-    .card .badge {
-      display: inline-block;
-      background: #1e1b2e;
-      color: #c4b5fd;
-      padding: 2px 12px;
-      border-radius: 30px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      margin-top: 14px;
-      border: 1px solid #3e2e5a;
-    }
-
-    /* Status table */
-    .status-section {
-      margin: 50px 0 40px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 20px;
-      padding: 28px 30px;
-    }
-
-    .status-section h2 {
-      font-size: 1.6rem;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-section h2 i {
-      color: #a78bfa;
-    }
-
-    .status-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-    }
-
-    .status-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #0b0e14;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid #21262d;
-    }
-
-    .status-item .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #2ea043;
-      flex-shrink: 0;
-    }
-
-    .status-item .dot.partial {
-      background: #d29922;
-    }
-
-    .status-item .dot.planned {
-      background: #6e7681;
-    }
-
-    .status-item span {
-      font-size: 0.9rem;
-      color: #c9d1d9;
-    }
-
-    /* Code snippet */
-    .quick-start {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 20px;
-      padding: 28px 30px;
-      margin: 30px 0 50px;
-      text-align: left;
-    }
-
-    .quick-start h3 {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.3rem;
-      margin-bottom: 16px;
-      color: #e6edf3;
-    }
-
-    .quick-start h3 i {
-      color: #a78bfa;
-    }
-
-    .code-block {
-      background: #0b0e14;
-      padding: 18px 22px;
-      border-radius: 12px;
-      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-      font-size: 0.92rem;
-      overflow-x: auto;
-      white-space: pre;
-      border: 1px solid #21262d;
-      color: #c9d1d9;
-      line-height: 1.7;
-    }
-
-    .code-block .comment {
-      color: #8b949e;
-    }
-
-    .code-block .cmd {
-      color: #c4b5fd;
-    }
-
-    .code-block .arg {
-      color: #79c0ff;
-    }
-
-    .code-block .str {
-      color: #a5d6ff;
-    }
-
-    /* footer */
-    footer {
-      width: 100%;
-      border-top: 1px solid #21262d;
-      padding: 30px 0;
-      margin-top: 20px;
-      text-align: center;
-      color: #8b949e;
-      font-size: 0.9rem;
-    }
-
-    footer a {
-      color: #a78bfa;
-      text-decoration: none;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    .heart {
-      color: #f85149;
-    }
-
-    @media (max-width: 600px) {
-      .hero h1 {
-        font-size: 2.4rem;
-      }
-      .hero .tagline {
-        font-size: 1.1rem;
-      }
-      .github-bar .container {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .nav-links {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 16px;
-      }
-      .btn {
-        padding: 12px 24px;
-        font-size: 1rem;
-      }
-      .quick-start,
-      .status-section {
-        padding: 22px 18px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potluck Player: bring your own skin</title>
+<meta name="description" content="A free media player for Linux, Windows and macOS that loads the PotPlayer skins you already love. Inspired by KMPlayer and Daum PotPlayer. Open source, GPL-3.0-or-later.">
+<meta name="theme-color" content="#f5f3fb">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-256.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Potluck Player: bring your own skin">
+<meta property="og:description" content="A free media player for Linux, Windows and macOS that loads the PotPlayer skins you already love.">
+<meta property="og:image" content="https://prateekrajgautam.github.io/potluck-player/assets/og.png">
+<meta property="og:url" content="https://prateekrajgautam.github.io/potluck-player/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://prateekrajgautam.github.io/potluck-player/">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <!-- GitHub top bar -->
-  <div class="github-bar">
-    <div class="container">
-      <a href="#" class="repo-badge">
-        <i class="fab fa-github"></i>
-        <span class="repo-name">potluck-player</span>
-        <span class="stars"><i class="fas fa-star"></i> 1.2k</span>
-      </a>
-      <div class="nav-links">
-        <a href="#">Docs</a>
-        <a href="#">Issues</a>
-        <a href="#">Releases</a>
-        <a href="#">PRD</a>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">Potluck Player</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#screenshots">Screenshots</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/prateekrajgautam/potluck-player">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <h1>Bring your own skin.</h1>
+  <p class="lead">Potluck Player is a free media player for Linux, Windows and macOS. It plays whatever mpv plays, keeps the PotPlayer keys, and loads the <code>.dsf</code> skins you already have.</p>
+  <div class="actions">
+    <a class="btn" href="https://github.com/prateekrajgautam/potluck-player/releases/latest">Download</a>
+    <a class="btn ghost" href="https://github.com/prateekrajgautam/potluck-player">View the source</a>
+  </div>
+  <p class="fine">Free software under GPL-3.0-or-later. Alpha: expect rough edges.</p>
+
+  <figure class="stage">
+    <fieldset class="picker">
+      <legend>Pick an accent colour</legend>
+      <div class="swatches" id="swatches">
+        <label class="swatch" style="--c:#8b5cf6"><input type="radio" name="accent" value="violet" aria-label="Violet" checked><span></span></label>
+        <label class="swatch" style="--c:#3b82f6"><input type="radio" name="accent" value="blue" aria-label="Blue"><span></span></label>
+        <label class="swatch" style="--c:#14b8a6"><input type="radio" name="accent" value="teal" aria-label="Teal"><span></span></label>
+        <label class="swatch" style="--c:#f59e0b"><input type="radio" name="accent" value="amber" aria-label="Amber"><span></span></label>
+        <label class="swatch" style="--c:#ec4899"><input type="radio" name="accent" value="pink" aria-label="Pink"><span></span></label>
       </div>
+    </fieldset>
+    <div class="shot"><img id="hero-img" src="assets/shots/hero-violet.webp" width="1000" height="590"
+         alt="Potluck Player playing a video, with a dark control bar, a dot-matrix time display and violet highlights"></div>
+    <figcaption>The built-in skin, <em>Potluck VFD</em>. The accent colour is a setting in the player, and these are real screenshots.</figcaption>
+  </figure>
+</div>
+
+<section id="why"><div class="wrap story">
+  <h2>Why it exists</h2>
+  <blockquote>
+    <p>I loved Daum PotPlayer on Windows. When I moved to Linux I kept missing it: the keyboard-driven workflow, the skins, the advanced control bar. None of it exists on Linux or macOS.</p>
+    <p>So I built the player I was missing, for every operating system, on top of mpv. It reads the original Daum PotPlayer skins, and it is free software so anyone can fix it, extend it and share it.</p>
+    <footer>Prateek Raj Gautam, author and maintainer</footer>
+  </blockquote>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>What you get</h2>
+  <dl class="features">
+    <div><dt>Your skins</dt><dd>Loads original PotPlayer <code>.dsf</code> skins from your own files. Switch live from the right-click menu or with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>.</dd></div>
+    <div><dt>A skin of its own</dt><dd>Potluck VFD is a dark display skin drawn by the app itself, with a dot-matrix clock and segmented sliders. Choose any accent colour.</dd></div>
+    <div><dt>The PotPlayer keys</dt><dd><kbd>Space</kbd>, <kbd>Enter</kbd>, <kbd>C</kbd> and <kbd>X</kbd> for speed, <kbd>F</kbd> and <kbd>D</kbd> to step frames, <kbd>[</kbd> <kbd>]</kbd> for A-B repeat, <kbd>Q</kbd> to reset the picture. Rebind any key in <kbd>F5</kbd>.</dd></div>
+    <div><dt>Everything is a text file</dt><dd>Hotkeys, mouse actions, the app name, icons, file types and macros are JSON. Reload without restarting.</dd></div>
+    <div><dt>Plays what mpv plays</dt><dd>Video, audio, playlists and web links, through libmpv and yt-dlp. Resumes where you stopped.</dd></div>
+    <div><dt>Equalizer, playlist, bookmarks</dt><dd>A 10-band equalizer on <kbd>F7</kbd>, a playlist tab that appears at the right edge of the picture, bookmarks for every file.</dd></div>
+    <div><dt>Opens your files</dt><dd>Register it as the default player for video and audio. Opening a file while it runs sends it to the open window.</dd></div>
+    <div><dt>Three ways to install on Linux</dt><dd>AppImage, <code>.deb</code> or a plain tarball, plus a Nix flake with NixOS and home-manager modules.</dd></div>
+  </dl>
+</div></section>
+
+<section id="screenshots"><div class="wrap">
+  <h2>Screenshots</h2>
+  <div class="gallery">
+    <figure class="wide">
+      <div class="shot"><img src="assets/shots/playlist.webp" width="1000" height="590" loading="lazy" alt="The player with its playlist open on the right and the playlist tab beside the picture"></div>
+      <figcaption>The playlist opens from a tab on the right edge of the picture, as in PotPlayer and KMPlayer. The list takes its colours from the skin.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img src="assets/shots/default-qt.webp" width="1000" height="590" loading="lazy" alt="The plain Default look with a simple control bar and seek slider"></div>
+      <figcaption>The plain look, with the project's own icons, if you prefer something quiet.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img src="assets/shots/appearance.webp" width="781" height="300" loading="lazy" alt="The Appearance tab of the preferences window with colour presets"></div>
+      <figcaption>Preferences, Appearance: pick a preset or any colour. It applies at once.</figcaption>
+    </figure>
+    <figure class="wide eq">
+      <div class="shot"><img src="assets/shots/equalizer.webp" width="251" height="198" loading="lazy" alt="A ten-band equalizer window"></div>
+      <figcaption>The 10-band equalizer on <kbd>F7</kbd>, with presets. Your settings are remembered.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install</h2>
+  <div class="os">
+    <div>
+      <div class="info"><h3>Linux</h3>
+      <p class="note">Start it with <code>potluck</code>. To remove it: <code>potluck --uninstall</code> (AppImage), <code>sudo apt remove potluck-player</code> (.deb) or <code>./install.sh --uninstall</code> (tarball).</p></div>
+      <div class="code"><pre><code><span class="c"># AppImage, any distro</span>
+chmod +x potluck_player-*.AppImage
+./potluck_player-*.AppImage --install
+
+<span class="c"># Debian, Ubuntu, Mint</span>
+sudo apt install ./potluck-player_*.deb
+
+<span class="c"># any distro, no root</span>
+tar xzf potluck_player-*-linux-*.tar.gz
+cd potluck_player-*/ &amp;&amp; ./install.sh</code></pre><button class="copy" type="button">Copy</button></div>
+    </div>
+    <div>
+      <div class="info"><h3>NixOS and Nix</h3>
+      <p class="note">On NixOS you can also set <code>programs.potluck.enable = true;</code> and <code>defaultForMedia = true;</code> with the flake's module for a declarative install.</p></div>
+      <div class="code"><pre><code><span class="c"># try it without installing</span>
+nix run github:prateekrajgautam/potluck-player
+
+<span class="c"># install, and make it the default player</span>
+git clone https://github.com/prateekrajgautam/potluck-player
+cd potluck-player
+./build-nixos.sh install
+
+<span class="c"># remove it again</span>
+./build-nixos.sh uninstall</code></pre><button class="copy" type="button">Copy</button></div>
+    </div>
+    <div>
+      <div class="info"><h3>Windows</h3>
+      <p class="note">Windows asks you to confirm the default video player once in Settings. It never lets an installer choose silently.</p></div>
+      <div class="code"><pre><code><span class="c"># per-user installer, no admin needed</span>
+potluck_player-0.4.0-setup.exe
+
+<span class="c"># silent install</span>
+potluck_player-0.4.0-setup.exe /VERYSILENT /TASKS=assoc
+
+<span class="c"># portable: unzip it and run potluck.exe</span>
+potluck_player-0.4.0-windows-portable.zip</code></pre><button class="copy" type="button">Copy</button></div>
     </div>
   </div>
+  <div class="status">
+    <p><strong>Where things stand.</strong> The Linux packages and the Nix package are built and tested. The Windows installer is written and checks out on paper, but has not been run on a Windows PC yet, and macOS is not built. Packages are attached to each <a href="https://github.com/prateekrajgautam/potluck-player/releases">GitHub release</a>.</p>
+  </div>
+</div></section>
 
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <h1>Potluck Player</h1>
-      <p class="tagline">
-        A cross-platform media player that feels like Daum PotPlayer — 
-        with a skinnable frameless window and an advanced control bar.
-      </p>
-      <div class="accent-badge">
-        <i class="fas fa-paint-brush"></i>
-        <span>Loads <span class="skins">.dsf</span> skins · Built-in Potluck VFD skin · Violet accent</span>
-      </div>
+<section id="skins"><div class="wrap">
+  <h2>Skins and credits</h2>
+  <p>Potluck VFD is original artwork, inspired by the BlackBoxVFD skins for Daum PotPlayer. None of their artwork or files are used.</p>
+  <p>Skins you add yourself are read from your own files and are never bundled with the player. Their artwork belongs to their authors.</p>
+  <p>Potluck Player is an independent project inspired by KMPlayer and Daum PotPlayer. PotPlayer, Daum, Kakao and KMPlayer are trademarks of their owners, and this project is not affiliated with them.</p>
+</div></section>
+</main>
 
-      <div class="btn-group">
-        <a href="#" class="btn btn-primary">
-          <i class="fas fa-download"></i> Download v0.4.0
-        </a>
-        <a href="#" class="btn btn-secondary">
-          <i class="fab fa-github"></i> View on GitHub
-        </a>
-      </div>
-
-      <p style="color: #6e7681; font-size: 0.9rem;">
-        <i class="fas fa-code-branch"></i> GPL-3.0-or-later · Linux (AppImage, deb, tar.gz) · Windows (setup.exe, .msi) · NixOS · macOS
-      </p>
-    </section>
-
-    <!-- Feature cards -->
-    <section class="features">
-      <div class="card">
-        <i class="fas fa-palette"></i>
-        <h3>PotPlayer skin support</h3>
-        <p>Load <code>.dsf</code> skins from the user's own files. The built-in "Potluck VFD" skin is original and fully customizable.</p>
-        <span class="badge">.dsf ready</span>
-      </div>
-      <div class="card">
-        <i class="fas fa-sliders-h"></i>
-        <h3>Advanced control bar</h3>
-        <p>Skin-driven layout: A-B repeat, bookmarks, speed, frame step, filters, EQ, track menus and four info pages.</p>
-        <span class="badge">71px bar</span>
-      </div>
-      <div class="card">
-        <i class="fas fa-file-code"></i>
-        <h3>Everything is JSON</h3>
-        <p>Hotkeys, mouse gestures, branding, icons, file associations and macros — all data, not code. Edit, reload, done.</p>
-        <span class="badge">hotkeys.json</span>
-      </div>
-      <div class="card">
-        <i class="fas fa-desktop"></i>
-        <h3>Cross-platform</h3>
-        <p>Built on PySide6 (Qt 6) + libmpv. Plays whatever mpv plays. Linux first, with Windows, macOS and NixOS targets.</p>
-        <span class="badge">Win / Mac / Linux</span>
-      </div>
-    </section>
-
-    <!-- Status overview -->
-    <section class="status-section">
-      <h2><i class="fas fa-check-circle"></i> Project status (v0.4.0)</h2>
-      <div class="status-grid">
-        <div class="status-item">
-          <span class="dot"></span>
-          <span>Playback, playlist, drag-and-drop</span>
-        </div>
-        <div class="status-item">
-          <span class="dot"></span>
-          <span>.dsf skin loader &amp; advanced bar</span>
-        </div>
-        <div class="status-item">
-          <span class="dot"></span>
-          <span>Layered JSON config &amp; --reload</span>
-        </div>
-        <div class="status-item">
-          <span class="dot"></span>
-          <span>Skin switching (live)</span>
-        </div>
-        <div class="status-item">
-          <span class="dot"></span>
-          <span>Linux packages &amp; file associations</span>
-        </div>
-        <div class="status-item">
-          <span class="dot"></span>
-          <span>Single instance &amp; CLI flags</span>
-        </div>
-        <div class="status-item">
-          <span class="dot partial"></span>
-          <span>Windows / Nix / macOS packaging</span>
-        </div>
-        <div class="status-item">
-          <span class="dot partial"></span>
-          <span>Full PotPlayer parity pass</span>
-        </div>
-        <div class="status-item">
-          <span class="dot planned"></span>
-          <span>Global media keys (MPRIS/SMTC)</span>
-        </div>
-        <div class="status-item">
-          <span class="dot planned"></span>
-          <span>File navigator (F12)</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quick start -->
-    <section class="quick-start">
-      <h3><i class="fas fa-terminal"></i> Quick start</h3>
-      <div class="code-block">
-<span class="comment"># Clone the repository</span>
-<span class="cmd">git clone</span> <span class="arg">https://github.com/potluck-player/potluck-player.git</span>
-<span class="cmd">cd</span> potluck-player
-
-<span class="comment"># Install dependencies (Python 3.11+)</span>
-<span class="cmd">python -m venv</span> .venv
-<span class="cmd">source</span> .venv/bin/activate
-<span class="cmd">pip install</span> PySide6-Essentials python-mpv
-
-<span class="comment"># Run the player</span>
-<span class="cmd">python</span> potluck.py
-
-<span class="comment"># Or build a Linux package</span>
-<span class="cmd">./packaging/linux/build.sh</span>          <span class="comment"># AppImage, .deb, tar.gz</span>
-
-<span class="comment"># Load a custom skin</span>
-<span class="cmd">potluck</span> --skin <span class="str">~/skins/MySkin.dsf</span>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <p>
-        <i class="fas fa-code"></i> Built with <i class="fas fa-heart heart"></i> by the Potluck community.
-      </p>
-      <p style="margin-top: 12px; font-size: 0.85rem;">
-        <a href="#">GitHub</a> ·
-        <a href="#">Documentation</a> ·
-        <a href="#">Skin gallery</a> ·
-        <a href="#">Contributing</a>
-      </p>
-      <p style="margin-top: 20px; color: #6e7681;">
-        GPL-3.0-or-later · PotPlayer and KMPlayer are trademarks of their respective owners.
-      </p>
-    </div>
-  </footer>
+<footer class="site"><div class="wrap">
+  <p>Copyright 2026 Prateek Raj Gautam, <a href="mailto:prateekrajgautam@gmail.com">prateekrajgautam@gmail.com</a>. Licensed under the <a href="https://github.com/prateekrajgautam/potluck-player/blob/main/LICENSE">GNU General Public License, version 3 or later</a>. Built on mpv, Qt and PySide6; the full list is in <a href="https://github.com/prateekrajgautam/potluck-player/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.</p>
+</div></footer>
+<script src="assets/site.js"></script>
 </body>
 </html>

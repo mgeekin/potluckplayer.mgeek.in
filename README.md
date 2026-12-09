@@ -226,6 +226,9 @@ Alpha.
 
 Also not verified: Wayland move/resize, the GPU (OpenGL) renderer on real hardware (the software renderer is what was tested), other Linux distros and file managers. Not implemented: PotPlayer's other skin XMLs, text colour themes, file navigator (F12), DVD/TV/capture. Roadmap and requirement status: [PRD.md](PRD.md).
 
+## Website
+`docs/` is a static site (no build step) for GitHub Pages: `index.html`, one stylesheet, a little JavaScript for the accent picker, and real screenshots. Enable it in the repository settings (Pages, deploy from branch `main`, folder `/docs`); it is then served at `https://<user>.github.io/potluck-player/`. Details: [developer_tutorial.md](developer_tutorial.md#14-the-website-github-pages).
+
 ## Contributing
 Read [AGENTS.md](AGENTS.md) (repo map), [developer_tutorial.md](developer_tutorial.md) (how things work and how to change them) and [SKILLS.md](SKILLS.md) (step-by-step recipes). Keep `PRD.md` and this README in sync with behavior changes.
 

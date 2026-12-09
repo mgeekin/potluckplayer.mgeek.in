@@ -6,6 +6,10 @@
 **How this version was checked:** the v0.4.0 source was read against the previous PRD; 14 pytest tests pass (13 without PySide6). In this revision the Linux packages were **built from scratch and tested on Ubuntu 24.04** (AppImage, .deb, tar.gz: install, desktop-file validation, 34 MIME defaults, `gio open`, single instance, uninstall). Nix files were syntax-parsed and their nixpkgs attributes checked, the Windows script was parse-checked and its libmpv download confirmed, but **no Nix build, Windows run, GPU, Wayland or macOS run was done**. Platform build instructions: `README.md` and `developer_tutorial.md`.
 
 ### Changelog
+**0.9.1 (8 Dec 2026)**
+- **Build fixes found by running the builds on other machines.** Linux container build failed in PyInstaller (`libpython3.10.so.1.0` not found): the container now installs `libpython3.X` and `build-linux.sh` checks for it first. Windows build failed unpacking libmpv (the archive uses the BCJ2 filter, which `py7zr` cannot read; I had only listed its contents earlier, not extracted it): replaced by tar.exe, then 7-Zip, then the standalone 7zr.exe. Verified here by extracting the real archive with bsdtar and 7-Zip and by running the PowerShell function through both branches; the 7zr.exe download branch is not testable here.
+- **Website** in `docs/` for GitHub Pages: accent picker with real screenshots, features, install blocks, credits. Checked in Chromium at desktop and phone widths (no console errors, no horizontal scroll, picker works with mouse and keyboard).
+
 **0.9 (2 Dec 2026)**
 - Renamed to **Potluck Player**. The command you type is now simply **`potluck`** (Python package `potluck_player`, deb/Nix package `potluck-player`, repository `potluck-player`; `nix run .#potluck`, `programs.potluck`).
 - `build-nixos.sh`: plain run installs nothing and says what to do next; new `install` (replaces an older install, also the old like_potplayer), `uninstall` (unregisters defaults, removes the profile entry) and `status`; the dev shell has a `potluck` command. Config folder is now `~/.config/potluck_player/`; run the old build's `--unregister-defaults` first.

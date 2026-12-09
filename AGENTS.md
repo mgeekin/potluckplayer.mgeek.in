@@ -33,6 +33,7 @@ potluck_player/           the package
   defaultskin.py  the built-in ORIGINAL skin "Potluck VFD": sprites drawn in code into an in-memory .dsf; accent is a parameter
   defaults/     hotkeys.json, mouse.json, branding.json, associations.json
   assets/       icon.svg
+docs/           static website for GitHub Pages (index.html, assets/style.css, assets/site.js, assets/shots/*.webp); relative paths, no build step
 packaging/      linux/ (AppImage, deb, tarball, freeze, find_libmpv), windows/potluck_player.iss,
                 macos/build.sh, entry.py (PyInstaller entry)
 tools/          brand.py, make_icons.py, gen_iss.py, gen_wxs.py, regmodel.py (registry model shared by both generators),

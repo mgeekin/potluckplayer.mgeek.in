@@ -182,7 +182,7 @@ nix flake check path:.            # evaluates every output
 # What build-windows.ps1 does:
 #  [1] checks Python >= 3.10, Inno Setup (iscc)               [2] .venv-build, pip install . pyinstaller pillow, tools\make_icons.py (ICO)
 #  [3] gets libmpv-2.dll: -LibMpv path, or the newest mpv-dev-x86_64-*.7z of shinchiro/mpv-winbuild-cmake
-#      (GitHub API, falling back to the release page; unpacked with py7zr)
+#      (GitHub API, falling back to the release page; unpacked with tar.exe, else 7-Zip, else the standalone 7zr.exe)
 #  [4] PyInstaller --windowed -> dist\potluck_player\potluck.exe, then --self-test and a 6 s "window stays open" test
 #  [5] dist\<name>-<ver>-windows-portable.zip (adds portable.flag: settings go to .\data)
 #  [6] tools\gen_iss.py -> build\windows\{defines,registry}.iss, then iscc packaging\windows\potluck_player.iss -> *-setup.exe
@@ -235,6 +235,8 @@ git commit -am "release 0.5.0" && git tag v0.5.0 && git push && git push --tags
 | PowerShell: running scripts is disabled | `powershell -ExecutionPolicy Bypass -File .\build-windows.ps1` |
 | `Could not find an mpv-dev-x86_64 archive` | GitHub rate limit or layout change: download `libmpv-2.dll` yourself, pass `-LibMpv` (set `GITHUB_TOKEN` to avoid the limit) |
 | WiX errors about EULA or version | pin `--version 5.0.2` as above; newer WiX majors need an extra acceptance step |
+| `PyInstaller: Python shared library (libpython3.X.so.1.0) was not found` | Debian/Ubuntu keep it in a separate package: `sudo apt install libpython3-dev`. The container build now installs `libpython3.X` itself, and `build-linux.sh` checks for it before freezing |
+| Windows: `BCJ2 filter is not supported by py7zr` | fixed: the script now unpacks with tar.exe, 7-Zip or 7zr.exe. If all fail: `winget install 7zip.7zip`, or pass `-LibMpv path\libmpv-2.dll` |
 | `.desktop` test fails | run `python tools/gen_desktop.py` and commit the result |
 | Nix: `pyside6-essentials not installed`, `python-mpv not installed` (pythonRuntimeDepsCheck) | pip names in `pyproject.toml` differ from nixpkgs' (`pyside6`, `mpv`); the flake sets `dontCheckRuntimeDeps = true` (fixed after the first real build) |
 | Nix: `Cannot load libcuda.so.1` | NixOS keeps GPU drivers in `/run/opengl-driver/lib`; the dev shell and the package wrapper now put it on `LD_LIBRARY_PATH`. The message itself is harmless without an NVIDIA driver |
@@ -246,7 +248,7 @@ git commit -am "release 0.5.0" && git tag v0.5.0 && git push && git push --tags
 | Linux AppImage, .deb, tar.gz | built from scratch on Ubuntu 24.04; install, `desktop-file-validate`, 34 default MIME types, `gio open` plays with a visible picture, single instance, uninstall: all pass |
 | Unit tests | 14 pass with PySide6 (13 without it) |
 | Nix package, shell.nix | **built on NixOS** (Python 3.14, PySide6 6.12.0, mpv 0.42.0): self-test, 14 unit tests and `--register-defaults` (34 types) pass; NixOS/home-manager modules and real double-click not yet tested |
-| Windows scripts | PowerShell parses; libmpv archive confirmed to contain `libmpv-2.dll` and to unpack with py7zr; `.iss`/`.wxs` generated and XML well-formed; **not run on Windows** |
+| Windows scripts | PowerShell parses; the libmpv archive (BCJ2-compressed: py7zr cannot open it) was extracted with bsdtar and 7-Zip, and the PowerShell extraction function was run against it through its tar and 7-Zip branches; the 7zr.exe download branch is untested; `.iss`/`.wxs` generated and XML well-formed; **not run on Windows** |
 | CI workflow | YAML valid; **not run on GitHub** |
 
 ## 11. Publish in nixpkgs (so other NixOS users can `nix-env -iA` / `environment.systemPackages` it)
@@ -338,4 +340,22 @@ python tools/rebrand_skin.py skins/SomeSkin.dsf --name Violet --accent "#8b5cf6"
 #   # SPDX-License-Identifier: GPL-3.0-or-later
 #   # Copyright (C) 2026 Prateek Raj Gautam <prateekrajgautam@gmail.com>
 # New files get the same two lines. Author/maintainer metadata: pyproject.toml, branding.json (About box), packaging/nixpkgs/.
+```
+
+## 14. The website (GitHub Pages)
+
+```bash
+# Files: docs/index.html, docs/assets/{style.css,site.js,logo.svg,icon-256.png,og.png}, docs/assets/shots/*.webp,
+#        docs/404.html, docs/robots.txt, docs/.nojekyll (tells Pages not to run Jekyll). No build step, no external requests.
+# Preview locally (any static server, or just open the file):
+python3 -m http.server -d docs 8000            # http://localhost:8000
+# Publish: push to GitHub, then Settings > Pages > "Deploy from a branch" > branch main, folder /docs
+git add docs && git commit -m "website" && git push
+#   the site lives at https://<user>.github.io/<repo>/   (paths in the HTML are relative, so a repo name change is fine)
+# Replace the placeholders if your account or repo name differs: grep -rn "prateekrajgautam" docs/
+
+# Accent picker: docs/assets/site.js sets the CSS variable --accent and swaps docs/assets/shots/hero-<name>.webp.
+# New screenshots (real ones, rendered offscreen from the app): see the script idea in section 12 (Player.grab()), then
+python3 -c "from PIL import Image; Image.open('shot.png').convert('RGB').save('docs/assets/shots/hero-violet.webp','WEBP',quality=86)"
+# Social preview image: docs/assets/og.png (1200x630). Update the <meta property="og:*"> tags in index.html if the URL changes.
 ```

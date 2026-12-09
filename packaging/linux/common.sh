@@ -19,6 +19,17 @@ freeze() {
     pip install -q --upgrade pip
   fi
   $PY -m pip install -q . pyinstaller
+  # PyInstaller embeds libpython; fail early with a useful hint instead of its long log
+  $PY - <<'PYCHK' || die "The shared Python library is missing (PyInstaller needs it). Debian/Ubuntu: sudo apt install libpython3-dev   Fedora: sudo dnf install python3-libs   pyenv: PYTHON_CONFIGURE_OPTS=--enable-shared pyenv install <version>   or build in a container: ./build-linux-container.sh"
+import ctypes, sys, sysconfig
+name = sysconfig.get_config_var("INSTSONAME") or sysconfig.get_config_var("LDLIBRARY") or ""
+if not name or name.endswith(".a"):
+    sys.exit(1)
+try:
+    ctypes.CDLL(name)
+except OSError:
+    sys.exit(1)
+PYCHK
   LIBMPV="$(find_libmpv)" || { libmpv_report >&2; libmpv_install_hint >&2; die "libmpv not found"; }
   # Bundle the library under its real soname (libmpv.so.2 / .so.1), not the versioned file name (libmpv.so.2.2.0),
   # so the frozen app finds it on a machine that has no libmpv installed.

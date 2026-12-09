@@ -49,6 +49,34 @@ function Run([string]$exe, [string[]]$arguments, [string]$log = "") {
 
 # Newest 64-bit libmpv "dev" archive from shinchiro/mpv-winbuild-cmake. Uses the GitHub API (token optional, avoids rate
 # limits) and falls back to reading the release page, so it still works when the API says "rate limit exceeded".
+function Expand-SevenZip([string]$Archive, [string]$Dest) {
+  $archive = (Resolve-Path $Archive).Path
+  $dest = (Resolve-Path $Dest).Path
+  $has = { (Get-ChildItem $dest -Recurse -Filter "libmpv-2.dll" -ErrorAction SilentlyContinue | Select-Object -First 1) -ne $null }
+  $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"      # native tools write progress/warnings to stderr
+  try {
+    $tar = Get-Command tar.exe -ErrorAction SilentlyContinue
+    if ($tar) {
+      & $tar.Source -xf $archive -C $dest 2>&1 | Out-Null
+      if ($LASTEXITCODE -eq 0 -and (& $has)) { return }
+      Write-Host "tar.exe could not unpack the archive, trying 7-Zip"
+    }
+    $sz = Get-Command 7z.exe -ErrorAction SilentlyContinue
+    $szPath = if ($sz) { $sz.Source } else { @("$env:ProgramFiles\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+    if (-not $szPath) {
+      New-Item -ItemType Directory -Force build\tools | Out-Null
+      $szPath = (Resolve-Path build\tools).Path + "\7zr.exe"
+      if (-not (Test-Path $szPath)) {
+        Write-Host "downloading the standalone 7-Zip console (7zr.exe) from 7-zip.org"
+        Invoke-WebRequest "https://www.7-zip.org/a/7zr.exe" -OutFile $szPath
+      }
+    }
+    & $szPath x -y "-o$dest" $archive 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0 -and (& $has)) { return }
+  } finally { $ErrorActionPreference = $old }
+  Die "Could not unpack $Archive with tar.exe or 7-Zip. Install 7-Zip (winget install 7zip.7zip) or extract libmpv-2.dll yourself and pass -LibMpv path\\libmpv-2.dll"
+}
+
 function Get-LibMpvAsset {
   $repo = "shinchiro/mpv-winbuild-cmake"
   try {
@@ -118,11 +146,11 @@ if ($LibMpv) {
     if (-not $asset) { Die "Could not find an mpv-dev-x86_64 archive in the latest shinchiro/mpv-winbuild-cmake release. Download libmpv-2.dll yourself and pass -LibMpv." }
     Write-Host "downloading $($asset.name) (release $($asset.tag))"
     Invoke-WebRequest $asset.url -OutFile "build\libmpv-extract\$($asset.name)"
-    # .7z archive: unpack with py7zr (pure Python, installed into the build venv) so neither 7-Zip nor a tar.exe with
-    # LZMA support is required
-    Run $vpy @("-m", "pip", "install", "-q", "py7zr")
-    Run $vpy @("-c", "import sys, py7zr; py7zr.SevenZipFile(sys.argv[1]).extractall(sys.argv[2])",
-               "build\libmpv-extract\$($asset.name)", "build\libmpv-extract")
+    # The archive uses the BCJ2 filter, which py7zr cannot unpack (verified: it fails). Tools that can, in this order:
+    #   1. tar.exe  (bsdtar/libarchive, part of Windows 10 1803+ and Windows 11)
+    #   2. 7-Zip    (7z on PATH or in Program Files)
+    #   3. 7zr.exe  (the official standalone console 7-Zip, downloaded into build\tools)
+    Expand-SevenZip "build\libmpv-extract\$($asset.name)" "build\libmpv-extract"
     $found = Get-ChildItem build\libmpv-extract -Recurse -Filter "libmpv-2.dll" | Select-Object -First 1
     if (-not $found) { Die "libmpv-2.dll was not inside $($asset.name)" }
     Copy-Item $found.FullName $cache
