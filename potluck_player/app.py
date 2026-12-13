@@ -28,7 +28,9 @@ from PySide6.QtWidgets import (
 )
 
 
-from . import actions, associations, config as cfgmod, defaultskin, dsfskin, icons
+from . import actions, associations, config as cfgmod, defaultskin, dsfskin, icons, playlists, skinformats
+from .skinformats import potluckaudio
+from .skinformats.audiowindow import AudioSkinWindow
 from .video import make_view
 
 APP = "potluck_player"
@@ -36,7 +38,8 @@ MEDIA_EXT = {
     ".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".wmv", ".m4v", ".ts", ".mpg", ".mpeg",
     ".mp3", ".flac", ".ogg", ".opus", ".wav", ".m4a", ".aac", ".wma", ".ape",
 }
-SUB_EXT = "Subtitles (*.srt *.ass *.ssa *.sub *.vtt);;All files (*)"
+SUB_EXT = "Subtitles (*.srt *.ass *.ssa *.sub *.vtt *.smi *.sup *.idx *.sbv *.ttml *.usf *.xss *.psb *.rt);;All files (*)"
+SUBTITLE_EXT = {"ass", "idx", "psb", "rt", "sbv", "smi", "srt", "ssa", "sub", "sup", "ttml", "usf", "vtt", "xss"}
 ENV = lambda n: os.environ.get("POTLUCK_PLAYER_" + n)
 
 # Colours of every Qt widget that is not drawn by the skin itself (playlist, dialogs, menus, tooltips, plain control bar).
@@ -170,6 +173,8 @@ class Player(QWidget):
         self.theme = dict(DEFAULT_THEME)
         self.chrome = []
         self._accent_cfg = None
+        self.audio = None                         # AudioSkinWindow while a compact audio skin is active
+        self.keys_host = self                     # widget the hotkey shortcuts live on (the visible window)
 
         self.view = make_view(renderer)
         self.mpv = self.view.mpv
@@ -200,12 +205,24 @@ class Player(QWidget):
         self.controls_layout = QVBoxLayout(); self.controls_layout.setSpacing(0)
         self.controls_layout.addWidget(self.stage, 1)
         self.setStyleSheet(make_qss(self.theme))
-        self.resize(1024, 640)
+        win = cfg.settings.get("window", {})
+        self.resize(int(win.get("width", 1059)), int(win.get("height", 642)))
+        if win.get("remember_geometry", True) and self.settings.value("geometry"):
+            self.restoreGeometry(self.settings.value("geometry"))
         self.plist_tab = dsfskin.PlaylistTab(self, self.view)   # hover-revealed toggle on the picture's right edge
         self.view.installEventFilter(self)
 
         self.bookmarks = json.loads(self.settings.value("bookmarks", "{}"))
-        self.mpv.volume = float(self.settings.value("volume", 80))
+        pb = cfg.settings.get("playback", {})
+        self.mpv.volume = float(self.settings.value("volume", cfg.settings.get("audio", {}).get("volume", 55)))
+        try:
+            self.mpv.hwdec = pb.get("hwdec", "auto-safe")
+        except Exception:
+            pass
+        if cfg.settings.get("playlist", {}).get("visible_at_start"):
+            self.playlist_panel.show()
+        if win.get("always_on_top"):
+            QTimer.singleShot(0, self.a_toggle_on_top)
         self.apply_branding()
         self.rebind()
         # initial skin: CLI/arg > saved choice > branding default > any bundled skin > plain Qt
@@ -250,10 +267,12 @@ class Player(QWidget):
         return path
 
     def discover_skins(self):
-        found = {self.BUILTIN_SKIN: Path(self.cfg.dir) / "cache" / f"{self.BUILTIN_SKIN}.dsf"}   # generated when selected
+        found = {self.BUILTIN_SKIN: Path(self.cfg.dir) / "cache" / f"{self.BUILTIN_SKIN}.dsf",       # generated when selected
+                 potluckaudio.NAME: Path(potluckaudio.NAME),                                            # built-in compact audio skin
+                 potluckaudio.BAR_NAME: Path(potluckaudio.BAR_NAME)}                                    # built-in slim JetAudio-style bar
         for d in cfgmod.skin_dirs(self.cfg.dir):
             if d.is_dir():
-                for f in sorted(d.glob("*.dsf")):
+                for f in sorted(p for p in d.iterdir() if p.suffix.lower() in (".dsf", ".jsk", ".wsz", ".vlt")):
                     found.setdefault(f.stem, f)
         extra = ENV("SKIN")
         if extra and extra.lower() != "none" and Path(extra).is_file():
@@ -264,6 +283,14 @@ class Player(QWidget):
         if self.fullscreen:
             return False
         sk = None
+        audio = self._audio_skin_for(name)
+        if audio is False:                                  # recognised audio-skin file that cannot be loaded: keep what we have
+            return False
+        if audio is not None:
+            self._enter_audio(audio)
+            if remember:
+                self.settings.setValue("skin", name)
+            return True
         if name and name.lower() not in ("default", "none", "default (qt)"):
             if name.lower() == self.BUILTIN_SKIN.lower():
                 path = self._builtin_skin_path()
@@ -277,10 +304,51 @@ class Player(QWidget):
                     sk = dsfskin.Skin(path)
                 except Exception as e:
                     self.report(f"Could not load skin '{name}': {e}")
+        self._leave_audio()
         self._install_chrome(sk)
         if remember:
             self.settings.setValue("skin", sk.name if sk else "default")
         return True
+
+    # ---- compact audio skins (JetAudio .jsk, Winamp .wsz, built-in Potluck Audio)
+    def _audio_skin_for(self, name):
+        """AudioSkin for `name` if it names an audio skin, else None. A load failure is reported and returns None."""
+        if not name:
+            return None
+        if name.lower() == potluckaudio.NAME.lower():
+            return potluckaudio.build(self.accent())
+        if name.lower() == potluckaudio.BAR_NAME.lower():
+            return potluckaudio.build_bar(self.accent())
+        path = self.discover_skins().get(name) or (Path(name) if Path(name).is_file() else None)
+        if path is None or Path(path).suffix.lower() not in (".jsk", ".wsz", ".vlt"):
+            return None
+        try:
+            return skinformats.load(path)
+        except Exception as e:
+            self.report(f"Could not load skin '{name}': {e}")
+            return False
+
+    def _enter_audio(self, model):
+        self._leave_audio()
+        aw = AudioSkinWindow(self, model)
+        aw.move(self.frameGeometry().topLeft())
+        self.audio, self.keys_host = aw, aw
+        self.rebind()
+        aw.show()
+        self.hide()
+
+    def _leave_audio(self):
+        if self.audio is None:
+            return
+        aw, self.audio = self.audio, None
+        aw.replacing = True
+        aw.close(); aw.deleteLater()
+        self.keys_host = self
+        self.rebind()
+        self.show()
+
+    def a_show_main_window(self):
+        self.setVisible(not self.isVisible())
 
     def report(self, msg):
         print(f"[{APP}] {msg}", file=sys.stderr)
@@ -360,7 +428,7 @@ class Player(QWidget):
                 if ident in seen:
                     self.cfg.errors.append(f"hotkeys: '{k}' is bound to both {seen[ident]} and {b['action']}")
                 seen[ident] = b["action"]
-                sc = QShortcut(ks, self)
+                sc = QShortcut(ks, self.keys_host)
                 sc.setContext(Qt.ApplicationShortcut)
                 sc.activated.connect(lambda a=b["action"], g=list(b.get("args", [])): self.run(a, g))
                 self._shortcuts.append(sc)
@@ -494,6 +562,55 @@ class Player(QWidget):
         v = max(0, min(130, (self.mpv.volume or 0) + d))
         self.mpv.volume = v; self.osd(f"Volume {int(v)}%")
 
+    # ---- delete the current / last played file (Delete = trash, Shift+Delete = permanent)
+    def _file_to_delete(self):
+        path = self.items[self.index] if 0 <= self.index < len(self.items) else self.settings.value("last_file", "")
+        return path if path and "://" not in path and os.path.isfile(path) else None
+
+    def _after_delete(self, path):
+        gone = path in self.items
+        if gone:
+            i = self.items.index(path)
+            self.items.pop(i); self.list.takeItem(i)
+            if i == self.index:
+                self.mpv.command("stop"); self.index = -1
+                if self.items:
+                    self.play_index(min(i, len(self.items) - 1))
+            elif i < self.index:
+                self.index -= 1
+        self.settings.remove("last_file")
+
+    def a_delete_file(self):
+        path = self._file_to_delete()
+        if not path:
+            return self.osd("Nothing to delete")
+        if QMessageBox.question(self, "Move to trash", f"Move this file to the trash?\n\n{path}") != QMessageBox.Yes:
+            return
+        from PySide6.QtCore import QFile
+        self._release(path)
+        if QFile.moveToTrash(path):
+            self._after_delete(path); self.osd("Moved to trash")
+        else:
+            QMessageBox.warning(self, "Delete", "The file could not be moved to the trash.")
+
+    def a_delete_file_permanent(self):
+        path = self._file_to_delete()
+        if not path:
+            return self.osd("Nothing to delete")
+        if QMessageBox.warning(self, "Delete permanently", f"Delete this file permanently? It cannot be recovered.\n\n{path}",
+                               QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        self._release(path)
+        try:
+            os.remove(path); self._after_delete(path); self.osd("Deleted")
+        except OSError as e:
+            QMessageBox.warning(self, "Delete", f"Could not delete the file: {e}")
+
+    def _release(self, path):
+        """Let go of the file before deleting it (Windows keeps playing files locked)."""
+        if 0 <= self.index < len(self.items) and self.items[self.index] == path:
+            self.save_position(); self.mpv.command("stop")
+
     def a_toggle_mute(self):
         self.mpv.mute = not self.mpv.mute
 
@@ -503,6 +620,17 @@ class Player(QWidget):
 
     def a_speed_reset(self):
         self.mpv.speed = 1.0; self.osd("Speed 1.0x")
+
+    def a_speed_toggle(self):
+        """Z: back to 1x, and again to the speed you had before."""
+        cur = float(self.mpv.speed or 1.0)
+        if abs(cur - 1.0) > 1e-6:
+            self._speed_before = cur
+            self.mpv.speed = 1.0; self.osd("Speed 1.0x")
+        elif getattr(self, "_speed_before", None):
+            self.mpv.speed = self._speed_before; self.osd(f"Speed {self._speed_before}x")
+        else:
+            self.osd("Speed 1.0x")
 
     def a_frame_forward(self):
         self.mpv.command("frame-step")
@@ -668,6 +796,16 @@ class Player(QWidget):
     def add_paths(self, paths, play=True):
         new = []
         for p in paths:
+            ext = os.path.splitext(p)[1].lstrip(".").lower()
+            if "://" not in p and ext in playlists.EXTS and os.path.isfile(p):       # M3U/M3U8/PLS/XSPF/WAX/ASX/DPL
+                new += [x for x in playlists.parse(p) if "://" in x or os.path.exists(x)]
+                continue
+            if "://" not in p and ext in SUBTITLE_EXT and os.path.isfile(p):         # a subtitle file: attach to what is playing
+                try:
+                    self.mpv.command("sub-add", os.path.abspath(p), "select"); self.osd("Subtitle loaded")
+                except Exception:
+                    pass
+                continue
             if "://" in p:
                 new.append(p)
             elif os.path.isdir(p):
@@ -681,8 +819,15 @@ class Player(QWidget):
         if new and play:
             self.play_index(start)
 
+    def _remember_recent(self, path):
+        pb = self.cfg.settings.get("playback", {})
+        if not pb.get("history", True):
+            return
+        rec = [p for p in json.loads(self.settings.value("recent", "[]")) if p != path]
+        self.settings.setValue("recent", json.dumps(([path] + rec)[: int(pb.get("history_size", 20))]))
+
     def save_position(self):
-        if self.index < 0:
+        if self.index < 0 or not self.cfg.settings.get("playback", {}).get("resume", True):
             return
         try:
             self.mpv.command("delete-watch-later-config" if self._eof else "write-watch-later-config")
@@ -698,6 +843,9 @@ class Player(QWidget):
         self.st.filetype = dsfskin.EXT_TYPE.get(ext, "etc")
         self.index = i
         self.list.setCurrentRow(i)
+        if "://" not in self.items[i]:
+            self.settings.setValue("last_file", self.items[i])
+        self._remember_recent(self.items[i])
         self.mpv.pause = False          # set BEFORE loading: a sync property call right after
         self.mpv.play(self.items[i])    # loadfile can stall the UI thread while mpv opens the VO
 
@@ -730,7 +878,8 @@ class Player(QWidget):
                 self.a_next(auto=True)
         elif name == "media-title" and v:
             self.setWindowTitle(self.cfg.title_for(v))
-            self.titlebar.title = v; self.titlebar.update()
+            if getattr(self, "titlebar", None) is not None:      # no chrome yet while an audio skin is the startup skin
+                self.titlebar.title = v; self.titlebar.update()
         elif name == "track-list" and v:
             for t in v:
                 if t.get("type") == "video" and t.get("selected") and not t.get("albumart"):
@@ -744,18 +893,22 @@ class Player(QWidget):
         if name in ("time-pos", "duration"):
             self.update_time()
         elif name == "pause":
-            self.b_play.setIcon(self._icon(QStyle.SP_MediaPlay if v else QStyle.SP_MediaPause))
+            if hasattr(self, "b_play"):
+                self.b_play.setIcon(self._icon(QStyle.SP_MediaPlay if v else QStyle.SP_MediaPause))
         elif name == "volume" and v is not None:
-            self.vol.blockSignals(True); self.vol.setValue(int(v)); self.vol.blockSignals(False)
+            if hasattr(self, "vol"):                 # plain controls exist only in the Default (Qt) look
+                self.vol.blockSignals(True); self.vol.setValue(int(v)); self.vol.blockSignals(False)
         elif name == "mute":
-            self.b_mute.setIcon(self._icon(QStyle.SP_MediaVolumeMuted if v else QStyle.SP_MediaVolume))
+            if hasattr(self, "b_mute"):
+                self.b_mute.setIcon(self._icon(QStyle.SP_MediaVolumeMuted if v else QStyle.SP_MediaVolume))
         elif name == "speed" and v:
-            self.speed_lbl.setText(f"{v:.2f}x".replace(".00x", ".0x"))
+            if hasattr(self, "speed_lbl"):
+                self.speed_lbl.setText(f"{v:.2f}x".replace(".00x", ".0x"))
         elif name == "media-title" and v:
             pass
 
     def update_time(self):
-        if self.skin:
+        if self.skin or not hasattr(self, "time"):      # skinned looks and audio skins draw their own time
             return
         self.time.setText(f"{fmt(self.pos)} / {fmt(self.dur)}")
         if self.dur and not self.seek.isSliderDown():
@@ -940,6 +1093,8 @@ class Player(QWidget):
     def a_toggle_chrome(self):  # the skin's "floating window (skin on/off)" button
         if not self.skin or self.fullscreen:
             return
+        if getattr(self, "titlebar", None) is None:
+            return
         hide = self.titlebar.isVisible()
         for w in self.chrome + [self.controls]:
             w.setVisible(not hide)
@@ -959,6 +1114,8 @@ class Player(QWidget):
                 setattr(self.mpv, p, 0)
             d.close()
         rs.clicked.connect(reset); lay.addRow(rs)
+        cb = self.cfg.settings.get("control_box", {})
+        d.resize(int(cb.get("width", 300)), int(cb.get("height", 159)))
         d.show(); self._ctl = d
 
     def track_menu(self, kind):
@@ -1327,6 +1484,8 @@ class Player(QWidget):
 
     def closeEvent(self, e):
         self.settings.setValue("volume", self.mpv.volume or 80)
+        if self.cfg.settings.get("window", {}).get("remember_geometry", True) and not self.isFullScreen():
+            self.settings.setValue("geometry", self.saveGeometry())
         self.save_position()
         self.view.shutdown()
         super().closeEvent(e)

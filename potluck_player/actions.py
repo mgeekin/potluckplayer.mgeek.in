@@ -27,7 +27,7 @@ _g("Audio", [
     ("audio_menu", [], "Choose audio track")])
 _g("Speed", [
     ("speed", ["number"], "Change speed by delta"), ("set_speed", ["number"], "Set speed"),
-    ("speed_reset", [], "Speed back to 1.0x")])
+    ("speed_toggle", [], "Toggle between the current speed and 1x"), ("speed_reset", [], "Speed back to 1.0x")])
 _g("Video", [
     ("frame_forward", [], "Next frame"), ("frame_back", [], "Previous frame"),
     ("screenshot", [], "Save a screenshot"), ("screenshot_clipboard", [], "Copy a screenshot to the clipboard"),
@@ -46,8 +46,9 @@ _g("Loop and marks", [
     ("bookmark_clear", [], "Clear bookmarks of this file"), ("bookmark_list", [], "Bookmark list"),
     ("cycle_repeat", [], "Repeat off / all / one"), ("shuffle_toggle", [], "Shuffle on/off")])
 _g("Files and playlist", [
-    ("open_files", [], "Open file(s)"), ("open_folder", [], "Open folder"), ("open_url", [], "Open URL"),
-    ("close_file", [], "Close current file"), ("toggle_playlist", [], "Show / hide playlist"),
+    ("open_files", [], "Open file(s)"), ("delete_file", [], "Move the current/last played file to the trash"),
+    ("delete_file_permanent", [], "Delete the current/last played file permanently"), ("open_folder", [], "Open folder"), ("open_url", [], "Open URL"),
+    ("close_file", [], "Close current file"), ("show_main_window", [], "Show or hide the main window (audio skins)"), ("toggle_playlist", [], "Show / hide playlist"),
     ("playlist_save", [], "Save playlist (.m3u8)"), ("playlist_load", [], "Load playlist")])
 _g("Window", [
     ("toggle_fullscreen", [], "Fullscreen"), ("leave_fullscreen", [], "Leave fullscreen"),

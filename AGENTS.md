@@ -29,6 +29,8 @@ potluck_player/           the package
   cli.py        argparse, --self-test, single-instance QLocalServer/QLocalSocket
   associations.py  file-association logic per OS (desktop entry, mimeapps, registry, macOS hints)
   _libmpv.py    locates/loads libmpv (env POTLUCK_PLAYER_LIBMPV)
+  skinformats/  other players' skins: model.py (AudioSkin/Gadget), jetaudio.py (.jsk), winamp.py (.wsz), potluckaudio.py (built-in original
+                audio skins: Potluck Audio and the slim Potluck Bar), audiowindow.py (AudioSkinWindow: frameless window that draws a model and drives the Player), __init__.py (dispatcher)
   icons.py      built-in vector icon set (QPainter) for the plain skin; theme-coloured, HiDPI-safe
   defaultskin.py  the built-in ORIGINAL skin "Potluck VFD": sprites drawn in code into an in-memory .dsf; accent is a parameter
   defaults/     hotkeys.json, mouse.json, branding.json, associations.json
@@ -36,7 +38,8 @@ potluck_player/           the package
 docs/           static website for GitHub Pages (index.html, assets/style.css, assets/site.js, assets/shots/*.webp); relative paths, no build step
 packaging/      linux/ (AppImage, deb, tarball, freeze, find_libmpv), windows/potluck_player.iss,
                 macos/build.sh, entry.py (PyInstaller entry)
-tools/          brand.py, make_icons.py, gen_iss.py, gen_wxs.py, regmodel.py (registry model shared by both generators),
+tools/          inspect_jsk.py (reads JetAudio .jsk skins: OLE2 + MAIN.JSB bitmap bundle + MAIN.JSC script; format documented in its docstring),
+                brand.py, make_icons.py, gen_iss.py, gen_wxs.py, regmodel.py (registry model shared by both generators),
                 gen_desktop.py (regenerates packaging/linux/potluck_player.desktop from associations.json; a test checks it),
                 rebrand_skin.py (personal re-colour/re-logo of a third-party .dsf; needs PySide6 + Pillow),
                 gen_desktop.py (regenerates packaging/linux/potluck_player.desktop; a test keeps it in sync)

@@ -165,9 +165,7 @@
   },
   {
    "action": "speed_reset",
-   "keys": [
-    "Z"
-   ]
+   "keys": []
   },
   {
    "action": "frame_forward",
@@ -517,6 +515,24 @@
    "action": "equalizer",
    "keys": [
     "F7"
+   ]
+  },
+  {
+   "action": "speed_toggle",
+   "keys": [
+    "Z"
+   ]
+  },
+  {
+   "action": "delete_file",
+   "keys": [
+    "Delete"
+   ]
+  },
+  {
+   "action": "delete_file_permanent",
+   "keys": [
+    "Shift+Delete"
    ]
   }
  ]

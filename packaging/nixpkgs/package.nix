@@ -31,6 +31,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
   dependencies = [
     python3Packages.pyside6
     python3Packages.mpv
+    python3Packages.olefile
   ];
 
   nativeBuildInputs = [ qt6.wrapQtAppsHook ];

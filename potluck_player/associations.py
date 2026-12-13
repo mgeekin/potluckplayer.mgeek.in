@@ -21,6 +21,8 @@ MIME_ALIASES = {
     "aac": ["audio/aac", "audio/x-aac"], "wma": ["audio/x-ms-wma"], "ape": ["audio/x-ape"],
     "m3u": ["audio/x-mpegurl", "application/x-mpegurl"], "m3u8": ["application/vnd.apple.mpegurl", "audio/mpegurl"],
     "iso": ["application/x-iso9660-image"],
+    "srt": ["application/x-subrip"], "ass": ["text/x-ssa"], "ssa": ["text/x-ssa"], "vtt": ["text/vtt"], "sub": ["text/x-microdvd"],
+    "pls": ["audio/x-scpls"], "xspf": ["application/xspf+xml"], "wax": ["audio/x-ms-wax"], "cue": ["application/x-cue"],
 }
 
 COMMAND = "potluck"     # the command users type; package wrappers, the AppImage copy and /usr/bin all use this name
@@ -67,7 +69,9 @@ def desktop_entry(cfg, command=None):
         "Comment=PotPlayer-style media player\n"
         f"Exec={command or launch_command()} %F\nIcon={icon}\nTerminal=false\n"
         "Categories=AudioVideo;Player;Video;Audio;\nKeywords=video;audio;movie;music;player;\n"
-        f"MimeType={';'.join(mime_list(cfg))};\nStartupWMClass={cfg.app_id}\n")
+        f"MimeType={';'.join(mime_list(cfg))};\nStartupWMClass={cfg.app_id}\n"
+        + (f"Actions=AddToPlaylist;\n\n[Desktop Action AddToPlaylist]\nName=Add to {cfg.app_name} playlist\nExec={command or launch_command()} --enqueue %F\n"
+           if cfg.settings.get("shell", {}).get("add_to_playlist", True) else ""))
 
 
 def _data_home():
@@ -169,6 +173,9 @@ def register(cfg):
         put(rf"{base}\{prog}", "", f"{cfg.app_name} media file")
         put(rf"{base}\{prog}\DefaultIcon", "", f'{launch_command()},0')
         put(rf"{base}\{prog}\shell\open\command", "", cmd)
+        if cfg.settings.get("shell", {}).get("add_to_playlist", True):
+            put(rf"{base}\{prog}\shell\enqueue", "", f"Add to {cfg.app_name} playlist")
+            put(rf"{base}\{prog}\shell\enqueue\command", "", f'{launch_command()} --enqueue "%1"')
         put(rf"Software\{cfg.app_id}\Capabilities", "ApplicationName", cfg.app_name)
         put(rf"Software\{cfg.app_id}\Capabilities", "ApplicationDescription", "PotPlayer-style media player")
         for e in enabled_exts(cfg):

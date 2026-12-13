@@ -7,6 +7,7 @@ This project is licensed under GPL-3.0-or-later (see `LICENSE`). It uses and, in
 | mpv / libmpv | playback engine | GPL-2.0-or-later (default builds) or LGPL-2.1-or-later (when built without GPL parts) | yes (AppImage, .deb, Windows zip/installer, dmg); from nixpkgs on Nix |
 | FFmpeg libraries (inside libmpv) | decoding | LGPL-2.1-or-later or GPL-2.0-or-later, depending on the build | yes, inside libmpv |
 | Qt 6 and PySide6 | GUI toolkit and Python bindings | LGPL-3.0 (or GPL, or commercial) | yes (PyInstaller bundle); from nixpkgs on Nix |
+| olefile | reads JetAudio `.jsk` skins (OLE2 containers) | BSD-2-Clause | yes |
 | python-mpv | Python binding for libmpv | GPL-2.0-or-later or LGPL-2.1-or-later | yes |
 | Python | runtime | PSF License | yes (PyInstaller bundle) |
 | PyInstaller | freezes the app | GPL-2.0-or-later with the bootloader exception | build tool; its bootloader is embedded in the output |

@@ -6,6 +6,12 @@
 **How this version was checked:** the v0.4.0 source was read against the previous PRD; 14 pytest tests pass (13 without PySide6). In this revision the Linux packages were **built from scratch and tested on Ubuntu 24.04** (AppImage, .deb, tar.gz: install, desktop-file validation, 34 MIME defaults, `gio open`, single instance, uninstall). Nix files were syntax-parsed and their nixpkgs attributes checked, the Windows script was parse-checked and its libmpv download confirmed, but **no Nix build, Windows run, GPU, Wayland or macOS run was done**. Platform build instructions: `README.md` and `developer_tutorial.md`.
 
 ### Changelog
+**0.9.4 (11 Dec 2026)** Built-in **Potluck Bar** (560x58 slim JetAudio-style bar skin) next to Potluck Audio; both share `potluckaudio._Kit`. Fixed another handler that assumed the plain controls (`b_play`). Not yet rebuilt into the Linux/Nix/Windows packages.
+
+**0.9.3 (10 Dec 2026)** Other skin formats: `skinformats/` package with a format-neutral `AudioSkin` model and `AudioSkinWindow`. **JetAudio `.jsk` loader** (OLE2 + bitmap bundle + script, verified on Default_Gray_v3.jsk), **Winamp `.wsz` loader** (tested with a generated skin only), VLC `.vlt` recognised but unsupported, and the original built-in audio skin **Potluck Audio** (accent-aware). Audio skins replace the main window while active; hotkeys follow the visible window. New dependency: `olefile`. 23 tests.
+
+**0.9.2 (9 Dec 2026)** Settings and hotkeys taken from the user's PotPlayer configuration: `defaults/settings.json` (window 1059x642 and remembered position, volume 55, resume and history, `hwdec=auto-safe`, always-on-top off, control box 300x159, update check off), extension lists for audio (22), video (+3gp, m2ts, rmvb, vob, ogv), playlists (cue, dpl, m3u, m3u8, mpl, pls, xspf, wax) and a new subtitles group; playlist parsers (`playlists.py`), subtitle files open as subtitles; `Z` toggles 1x, `Delete` / `Shift+Delete` trash or delete the last played file; "Add to playlist" shell integration (Linux desktop action, Windows `shell\enqueue` verb). The JetAudio `.jsk` format was decoded (`tools/inspect_jsk.py`); loaders for JetAudio, Winamp and VLC skins and an audio skin are NOT built yet (see HANDOFF.md).
+
 **0.9.1 (8 Dec 2026)**
 - **Build fixes found by running the builds on other machines.** Linux container build failed in PyInstaller (`libpython3.10.so.1.0` not found): the container now installs `libpython3.X` and `build-linux.sh` checks for it first. Windows build failed unpacking libmpv (the archive uses the BCJ2 filter, which `py7zr` cannot read; I had only listed its contents earlier, not extracted it): replaced by tar.exe, then 7-Zip, then the standalone 7zr.exe. Verified here by extracting the real archive with bsdtar and 7-Zip and by running the PowerShell function through both branches; the 7zr.exe download branch is not testable here.
 - **Website** in `docs/` for GitHub Pages: accent picker with real screenshots, features, install blocks, credits. Checked in Chromium at desktop and phone widths (no console errors, no horizontal scroll, picker works with mouse and keyboard).
@@ -252,6 +258,10 @@ Gestures: `click double middle right x1 x2 wheel_up wheel_down`, with `ctrl+` `s
 | SK-9 | Non-PotPlayer skin formats | Planned (open question 2) |
 | SK-10 | Original built-in default skin with configurable accent | **Done** (`defaultskin.py`, Preferences > Appearance) |
 | SK-11 | Accent/hue remap for third-party `.dsf` skins at load time | Planned |
+| SK-12 | Load JetAudio `.jsk` skins (main window) | **Done** (verified on one real skin; sub-windows other than Main Planned) |
+| SK-13 | Load Winamp classic `.wsz` skins | Partial (loader written, only tested with a generated skin) |
+| SK-14 | Load VLC skins2 `.vlt` | Planned |
+| SK-15 | Built-in original compact audio skins: Potluck Audio and Potluck Bar (slim JetAudio-style bar) | **Done** |
 
 ## 10. Default app for media files
 | ID | Requirement | Status |

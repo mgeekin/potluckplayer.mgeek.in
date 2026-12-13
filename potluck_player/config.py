@@ -102,6 +102,7 @@ class Config:
         if u:
             d = _deep_merge(d, self._abs_icons(u, self.dir))
         self.branding = d
+        self.settings = _deep_merge(self._read(DEFAULTS_DIR / "settings.json") or {}, self._read(self.dir / "settings.json") or {})
         self.macros = (self._read(self.dir / "commands.json") or {}).get("macros", {})
         actions.set_macros(self.macros)          # macros first: hotkeys may refer to them
         self.hotkeys = self._bindings("hotkeys.json", "keys")

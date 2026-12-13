@@ -141,6 +141,7 @@ All JSON, all optional. Order: built-in defaults < your files < `--config DIR` /
 | `mouse.json` | mouse gestures -> actions |
 | `branding.json` | app name, window-title format, icons, default skin |
 | `associations.json` | which extensions are registered as default player |
+| `settings.json` | window size and position, default volume (55), resume and history, hardware decoding, always-on-top, playlist at start, control box size |
 | `commands.json` | your own macros (sequences of actions) |
 | `skins/*.dsf` | skins |
 
@@ -159,7 +160,9 @@ A binding replaces the default with the same `action` + `args`; an empty `keys` 
 | Space / Enter / Esc | Play-pause / fullscreen / leave fullscreen |
 | Left, Right / Ctrl+Left, Ctrl+Right | Seek 5 s / 30 s |
 | Up, Down / M | Volume / mute |
-| C, X / Z | Speed + / - / reset |
+| C, X | Speed + / - |
+| Z | Toggle between the current speed and 1x |
+| Delete / Shift+Delete | Move the last played file to the trash / delete it permanently (asks first) |
 | Q | Reset brightness, contrast, saturation, gamma and hue |
 | F, D | Next / previous frame |
 | PgUp, PgDn / Backspace / G | Previous, next file / restart / go to time |
@@ -194,6 +197,17 @@ Optional, for your own copy of a third-party skin (new logo, splash and accent c
 pip install pillow pyside6-essentials
 python tools/rebrand_skin.py ~/skins/SomeSkin.dsf --name Violet --accent "#8b5cf6"     # -> SomeSkin_Violet.dsf; see --help
 ```
+
+### Other players' skins
+Besides PotPlayer `.dsf` skins, the player loads compact skins of other players (drop the file in the skins folder and pick it from right-click > Skin):
+
+| Format | Status |
+|---|---|
+| JetAudio `.jsk` | **Supported** (main window): background, buttons with hover and pressed states, seek and volume sliders, title and time. Checked against JetAudio's *Default Gunmetal Grey v3* |
+| Winamp classic `.wsz` | Supported (main window): buttons, position and volume sliders, digit time, title. **Only tested with a skin generated for the test**, no real skin was available: reports welcome |
+| VLC skins2 `.vlt` | Recognised, **not supported yet** (you get a message and keep your current skin) |
+
+Notes: these skins are small audio-style windows; the main window hides while one is active (**Playlist** or the right-click menu brings it back; hotkeys keep working). Gadgets for features this player does not have are drawn but do nothing; there is no spectrum analyzer (the display area shows an idle dot grid). Two compact audio skins are built in (original artwork, inspired by JetAudio's layout, recoloured by the accent setting): **Potluck Audio** (display, seek bar, round transport buttons) and **Potluck Bar**, a slim JetAudio-style bar with prev/play/stop/next, a small display (title, time, time left), a seek line and volume. Skin artwork belongs to its authors and is loaded from your files, never bundled.
 
 ## Command line
 ```text

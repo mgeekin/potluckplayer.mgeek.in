@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "window": {
+  "width": 1059,
+  "height": 642,
+  "remember_geometry": true,
+  "always_on_top": false
+ },
+ "video_window": {
+  "width": 1280,
+  "height": 638
+ },
+ "control_box": {
+  "width": 300,
+  "height": 159
+ },
+ "audio": {
+  "volume": 55
+ },
+ "playback": {
+  "resume": true,
+  "history": true,
+  "history_size": 20,
+  "hwdec": "auto-safe"
+ },
+ "playlist": {
+  "visible_at_start": false
+ },
+ "updates": {
+  "check": false
+ },
+ "shell": {
+  "add_to_playlist": true
+ }
+}

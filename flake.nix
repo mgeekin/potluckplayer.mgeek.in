@@ -44,7 +44,7 @@
           inherit version src;
           pyproject = true;
           build-system = [ py.setuptools ];
-          dependencies = [ py.pyside6 py.mpv ];
+          dependencies = [ py.pyside6 py.mpv py.olefile ];
           nativeBuildInputs = [ pkgs.qt6.wrapQtAppsHook ];
           buildInputs = [ pkgs.qt6.qtbase ] ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.qt6.qtwayland;
           dontWrapQtApps = true;                    # wrapped below together with the python wrapper

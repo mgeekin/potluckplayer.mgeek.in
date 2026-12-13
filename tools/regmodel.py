@@ -19,6 +19,9 @@ def entries(cfg):
         dict(subkey=rf"Software\Classes\{prog}", name=None, value="{#AppName} media file", root=True),
         dict(subkey=rf"Software\Classes\{prog}\DefaultIcon", name=None, value=f'"{{app}}\\{EXE}",0'),
         dict(subkey=rf"Software\Classes\{prog}\shell\open\command", name=None, value=f'"{{app}}\\{EXE}" "%1"'),
+        *([dict(subkey=rf"Software\Classes\{prog}\shell\enqueue", name=None, value="Add to {#AppName} playlist"),
+           dict(subkey=rf"Software\Classes\{prog}\shell\enqueue\command", name=None, value=f'"{{app}}\\{EXE}" --enqueue "%1"')]
+          if cfg.settings.get("shell", {}).get("add_to_playlist", True) else []),
         dict(subkey=cap, name="ApplicationName", value="{#AppName}", root=True),
         dict(subkey=cap, name="ApplicationDescription", value="PotPlayer-style media player"),
     ]
