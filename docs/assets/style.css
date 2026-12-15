@@ -95,6 +95,19 @@ kbd { font: .85em var(--mono); background: var(--paper-2); border: 1px solid var
 .gallery .eq .shot { width: 251px; max-width: 100%; flex: none; }
 .gallery .eq figcaption { margin: 0; max-width: 34ch; }
 
+/* downloads (filled in from artifacts.json by site.js) */
+.dl-meta { color: var(--ink-soft); }
+.dl-fallback { display: flex; gap: .8rem; flex-wrap: wrap; }
+.dl-group { margin: 0 0 1.4rem; }
+.dl-group h3 { font: 700 .95rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 .6rem; }
+.dl-list { display: flex; flex-wrap: wrap; gap: .7rem; }
+.dl { display: flex; flex-direction: column; gap: .15rem; min-width: 14rem; padding: .75rem 1.1rem; border-radius: .6rem; text-decoration: none;
+  background: var(--accent-tint); color: var(--ink); border: 2px solid var(--accent); }
+.dl:hover { background: var(--accent); }
+.dl strong { font-size: 1.02rem; }
+.dl span { font-size: .85rem; color: var(--ink-soft); word-break: break-all; }
+.dl:hover span { color: var(--ink); }
+
 /* install */
 .os { display: grid; gap: 0; }
 .os > div { min-width: 0; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.4rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }

@@ -5,7 +5,7 @@
 # Provides Python with PySide6, python-mpv, pytest and Pillow, plus libmpv, mpv, yt-dlp and ffmpeg.
 { pkgs ? import <nixpkgs> { } }:
 let
-  py = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.mpv ps.pillow ps.pytest ]);
+  py = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.mpv ps.olefile ps.pillow ps.pytest ]);
   libmpv = pkgs.lib.getLib pkgs.mpv-unwrapped;
   qtPlugins = "${pkgs.qt6.qtbase}/${pkgs.qt6.qtbase.qtPluginPrefix}";
   # newer nixpkgs moved xorg.libX11 -> libx11 and xorg.libxcb -> libxcb (the old names print evaluation warnings)
@@ -26,6 +26,5 @@ pkgs.mkShell {
     export PYTHONPATH="$PWD''${PYTHONPATH:+:$PYTHONPATH}"           # run from the repository root
     echo "Potluck Player dev shell. Run it from the source tree:  potluck FILE   (same as: python -m potluck_player FILE)"
     echo "Tests: pytest tests/test_config.py   |   installed copy: ./build-nixos.sh install"
-    potluck
   '';
 }

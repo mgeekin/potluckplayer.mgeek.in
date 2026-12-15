@@ -71,7 +71,7 @@
           doCheck = false;                          # the GUI smoke tests need a display; run ./build-nixos.sh check
           meta = {
             description = "Skinnable media player inspired by KMPlayer and Daum PotPlayer (PySide6 + libmpv)";
-            homepage = "https://github.com/prateekrajgautam/potluck-player";
+            homepage = "https://potluckplayer.mgeek.in/";
             license = lib.licenses.gpl3Plus;
             mainProgram = "potluck";
             platforms = lib.platforms.unix;

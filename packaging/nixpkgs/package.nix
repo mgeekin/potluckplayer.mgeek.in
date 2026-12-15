@@ -20,8 +20,8 @@ python3Packages.buildPythonApplication (finalAttrs: {
   pyproject = true;
 
   src = fetchFromGitHub {
-    owner = "prateekrajgautam"; # TODO: confirm the GitHub account/repo name
-    repo = "potluck-player";
+    owner = "mgeekin";
+    repo = "potluckplayer.mgeek.in";
     tag = "v${finalAttrs.version}";
     hash = lib.fakeHash; # TODO: build once, copy the "got:" hash
   };
@@ -71,8 +71,8 @@ python3Packages.buildPythonApplication (finalAttrs: {
 
   meta = {
     description = "Skinnable media player inspired by KMPlayer and Daum PotPlayer, loads .dsf skins (PySide6 + libmpv)";
-    homepage = "https://github.com/prateekrajgautam/potluck-player";
-    changelog = "https://github.com/prateekrajgautam/potluck-player/releases/tag/v${finalAttrs.version}";
+    homepage = "https://potluckplayer.mgeek.in/";
+    changelog = "https://github.com/mgeekin/potluckplayer.mgeek.in/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.gpl3Plus; # matches LICENSE and pyproject.toml (libmpv builds are GPL)
     mainProgram = "potluck";
     platforms = lib.platforms.linux;

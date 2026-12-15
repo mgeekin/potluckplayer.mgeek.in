@@ -255,8 +255,8 @@ git commit -am "release 0.5.0" && git tag v0.5.0 && git push && git push --tags
 
 ```bash
 # Until it is in nixpkgs, everybody can already use this repo directly (no PR needed):
-nix run github:YOU/potluck-player                  # try
-nix profile add github:YOU/potluck-player          # install;  or add the flake input + nixosModules.default (README)
+nix run github:mgeekin/potluckplayer.mgeek.in                  # try
+nix profile add github:mgeekin/potluckplayer.mgeek.in          # install;  or add the flake input + nixosModules.default (README)
 
 # ---- What nixpkgs needs before it will merge a package ------------------------------------------------------
 #  1. A LICENSE. The project has none yet: choose one first (libmpv builds are GPL, PySide6 is LGPL; GPL-3.0-or-later fits),
@@ -358,4 +358,32 @@ git add docs && git commit -m "website" && git push
 # New screenshots (real ones, rendered offscreen from the app): see the script idea in section 12 (Player.grab()), then
 python3 -c "from PIL import Image; Image.open('shot.png').convert('RGB').save('docs/assets/shots/hero-violet.webp','WEBP',quality=86)"
 # Social preview image: docs/assets/og.png (1200x630). Update the <meta property="og:*"> tags in index.html if the URL changes.
+```
+
+## 15. Download links, releases and the custom domain
+
+```bash
+# Addresses
+#   source:   https://github.com/mgeekin/potluckplayer.mgeek.in
+#   website:  https://potluckplayer.mgeek.in/        (GitHub Pages from /docs; docs/CNAME holds the domain)
+# DNS for the domain (at the DNS provider of mgeek.in):  CNAME  potluckplayer  ->  mgeekin.github.io
+# GitHub: Settings > Pages > Source "Deploy from a branch", branch main, folder /docs, Custom domain potluckplayer.mgeek.in, "Enforce HTTPS"
+
+# What happens after every build (job `publish` in .github/workflows/build.yml; only on pushes, not pull requests):
+#   push to main  -> the files go to the pre-release "nightly" (deleted and recreated, so the URLs stay the same)
+#   push of v*    -> a normal release for that tag (created, or the files are uploaded to it)
+#   then tools/update_artifacts.py writes docs/artifacts.json and the table in README.md, and the workflow commits both with "[skip ci]"
+# docs/artifacts.json: { schema, version, tag, updated, release_url, releases_url, latest_url, artifacts: [ {id, platform, label, file, size, sha256, url} ] }
+#   URLs are https://github.com/mgeekin/potluckplayer.mgeek.in/releases/download/<tag>/<file>
+
+# The website (docs/assets/site.js) turns artifacts.json into download buttons. If the file is empty, broken, missing or unreachable it keeps
+# two fixed buttons: "Latest release" and "All releases". README keeps a permanent link to the release page next to its table, so if the table
+# cannot be updated (for instance the workflow cannot push to a protected main branch) the release page is the answer.
+# A protected main branch? Allow "github-actions[bot]" to bypass, or let the workflow open a pull request instead of pushing.
+
+# Try it by hand with any folder of built files:
+python3 tools/update_artifacts.py dist --tag v0.4.0            # rewrites docs/artifacts.json and the README table
+python3 tools/update_artifacts.py dist --tag nightly --no-hash # faster, no SHA-256
+# Manual workflow runs (Actions > build > Run workflow) only keep workflow artifacts; they do not publish a release.
+# Note: tag builds check out the default branch to commit the links, so the tag must be reachable from it.
 ```

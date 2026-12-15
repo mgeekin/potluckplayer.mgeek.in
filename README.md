@@ -27,6 +27,14 @@ Independent project, not affiliated with Kakao/Daum or the KMPlayer owners. Skin
 
 ## Install
 
+### Downloads
+<!-- ARTIFACTS:START -->
+Latest build: see the **[latest release](https://github.com/mgeekin/potluckplayer.mgeek.in/releases/latest)** or **[all releases](https://github.com/mgeekin/potluckplayer.mgeek.in/releases)**. This table is filled in by CI after each build.
+<!-- ARTIFACTS:END -->
+
+Website: **https://potluckplayer.mgeek.in/** (also has these as buttons). If this table ever looks out of date, the release page above is always current.
+
+
 | Platform | Get it | Install | Remove |
 |---|---|---|---|
 | Linux, any distro | `potluck_player-<ver>-<arch>.AppImage` | `chmod +x *.AppImage && ./*.AppImage --install` (Ubuntu 22.04+: `sudo apt install libfuse2` first) | `potluck --uninstall` |
@@ -71,7 +79,7 @@ Declarative install with this repo as a flake input (recommended on NixOS). A dr
 
 ```nix
 # flake.nix of your system
-inputs.potluck.url = "github:YOU/potluck-player";      # or "path:/home/you/src/potluck_player"
+inputs.potluck.url = "github:mgeekin/potluckplayer.mgeek.in";      # or "path:/home/you/src/potluck_player"
 
 # NixOS configuration
 imports = [ inputs.potluck.nixosModules.default ];

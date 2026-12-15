@@ -26,7 +26,7 @@ cat > "$ST/usr/share/doc/$PKG/copyright" <<CPY
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: potluck_player
 Upstream-Contact: Prateek Raj Gautam <prateekrajgautam@gmail.com>
-Source: https://github.com/prateekrajgautam/potluck-player
+Source: https://github.com/mgeekin/potluckplayer.mgeek.in
 
 Files: *
 Copyright: 2026 Prateek Raj Gautam
@@ -47,7 +47,7 @@ Architecture: $DEBARCH
 Installed-Size: $SIZE
 Depends: libgl1, libegl1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-shape0, libxcb-image0, libxcb-render-util0, libdbus-1-3, libfontconfig1
 Maintainer: Prateek Raj Gautam <prateekrajgautam@gmail.com>
-Homepage: https://github.com/prateekrajgautam/potluck-player
+Homepage: https://potluckplayer.mgeek.in/
 Description: $NAME - skinnable media player inspired by KMPlayer and Daum PotPlayer
  Plays anything mpv plays; loads PotPlayer .dsf skins; fully configurable hotkeys.
  Free software (GPL-3.0-or-later). Bundles libmpv and Qt.

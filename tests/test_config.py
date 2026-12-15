@@ -5,6 +5,16 @@ import json
 import sys
 from pathlib import Path
 
+
+def _need(module):
+    """Import a module or skip the test. A bare CI runner can have PySide6 installed but lack a system library such as libEGL; that raises
+    ImportError (not just ModuleNotFoundError), which pytest.importorskip does not turn into a skip."""
+    import importlib
+    try:
+        return importlib.import_module(module)
+    except (ImportError, OSError) as e:
+        __import__("pytest").skip(f"{module} cannot be imported here: {e}")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from potluck_player import actions, config
 
@@ -71,7 +81,7 @@ def test_every_default_action_exists_on_player():
 
 def test_default_hotkeys_have_no_duplicate_keys(tmp_path):
     pytest = __import__("pytest")
-    QtGui = pytest.importorskip("PySide6.QtGui")           # skipped where PySide6 is not installed
+    QtGui = _need("PySide6.QtGui")           # skipped where PySide6 is not installed
     QKeySequence = QtGui.QKeySequence
     seen = {}
     for b in cfg(tmp_path).hotkeys:
@@ -107,7 +117,7 @@ def test_potplayer_picture_and_speed_reset_keys(tmp_path):
 def test_every_default_action_has_an_implementation(tmp_path):
     """Each action bound by default must exist as Player.a_<action>."""
     pytest = __import__("pytest")
-    pytest.importorskip("PySide6.QtOpenGLWidgets")
+    _need("PySide6.QtOpenGLWidgets")
     try:
         from potluck_player import app  # noqa: PLC0415
     except ImportError as e:                                  # e.g. libGL missing on a bare CI box
@@ -121,7 +131,7 @@ def test_builtin_skin_is_original_and_follows_the_accent(tmp_path):
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     pytest = __import__("pytest")
-    QtGui = pytest.importorskip("PySide6.QtGui")
+    QtGui = _need("PySide6.QtGui")
     QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
     from potluck_player import defaultskin, dsfskin  # noqa: PLC0415
     for accent in ("#8b5cf6", "#14b8a6", "#ef4444"):
@@ -136,7 +146,7 @@ def test_builtin_skin_is_original_and_follows_the_accent(tmp_path):
 
 def test_accent_theme_for_the_plain_look():
     pytest = __import__("pytest")
-    pytest.importorskip("PySide6.QtOpenGLWidgets")
+    _need("PySide6.QtOpenGLWidgets")
     try:
         from potluck_player import app  # noqa: PLC0415
     except ImportError as e:
@@ -179,12 +189,13 @@ def test_playlist_formats(tmp_path):
 def _qapp():
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    QtGui = __import__("pytest").importorskip("PySide6.QtGui")
+    QtGui = _need("PySide6.QtGui")
     return QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
 
 
 def test_jetaudio_script_and_bundle_parsing():
     import struct
+    _need("PySide6.QtGui")                      # jetaudio.py imports Qt at module level
     from potluck_player.skinformats import jetaudio  # noqa: PLC0415
     script = ('<SKIN>\n\t<Main\n\t\tBackground = "default\\\\main\\\\back.bmp"\n\t>\n\t\t<s>\n'
               '\t\t\t<Play\n\t\t\t\tType = 1\n\t\t\t\tID = 5202\n\t\t\t\tPosX = 12\n\t\t\t\tPosY = 34\n\t\t\t\tBitmap0_Normal = "default\\\\p.bmp"\n\t\t\t>\n'
@@ -215,7 +226,7 @@ def test_real_jetaudio_skin_if_present():
     path = os.environ.get("JSK_SAMPLE", "/mnt/user-data/uploads/Default_Gray_v3.jsk")
     if not os.path.exists(path):
         pytest.skip("no JetAudio sample skin on this machine (set JSK_SAMPLE)")
-    pytest.importorskip("olefile")
+    _need("olefile")
     _qapp()
     from potluck_player.skinformats import jetaudio  # noqa: PLC0415
     sk = jetaudio.load(path)
@@ -228,7 +239,7 @@ def test_real_jetaudio_skin_if_present():
 def test_winamp_loader_and_audio_skin_and_vlc_message(tmp_path):
     import zipfile
     pytest = __import__("pytest")
-    QtGui = pytest.importorskip("PySide6.QtGui")
+    QtGui = _need("PySide6.QtGui")
     _qapp()
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice
     from potluck_player import skinformats  # noqa: PLC0415

@@ -1,6 +1,19 @@
 # HANDOFF: Potluck Player
 
-*Updated 11 Dec 2026 (`/handoff` of 10 Dec plus the Potluck Bar skin). Replaces the handoff of 9 Dec. Owner and maintainer: Prateek Raj Gautam <prateekrajgautam@gmail.com>.*
+*Updated 13 Dec 2026 (see section 0; earlier: 11 Dec Potluck Bar skin, 10 Dec skin formats). Replaces the handoff of 9 Dec. Owner and maintainer: Prateek Raj Gautam <prateekrajgautam@gmail.com>.*
+
+## 0. Update of 13 Dec 2026 (read this first)
+
+**Addresses (now real):** source `https://github.com/mgeekin/potluckplayer.mgeek.in`, website `https://potluckplayer.mgeek.in/` (GitHub Pages from `/docs`, `docs/CNAME` added). Applied in `pyproject.toml`, `branding.json`, `flake.nix`, `package.nix` (owner `mgeekin`, repo `potluckplayer.mgeek.in`), the Inno Setup and deb metadata, the website and the docs. Flake URL: `github:mgeekin/potluckplayer.mgeek.in`. The maintainer entry for nixpkgs still uses the handle `prateekrajgautam` (personal account, **unconfirmed**).
+
+**Done in this stretch**
+1. **CI test failure fixed.** The runner had PySide6 but no `libEGL.so.1`; `pytest.importorskip` does not skip on that `ImportError`, so 4 tests failed. Now a `_need()` helper skips cleanly, and the `tests` job installs `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libglib2.0-0 libmpv2` so they really run. Verified by simulating the failure locally (16 pass, 7 skip, 0 fail) and normally (27 pass). This simulation also exposed two more tests that would have failed on the runner; fixed.
+2. **Download links after every build.** `tools/update_artifacts.py` (hashes the built files, writes `docs/artifacts.json`, fills the README table between `<!-- ARTIFACTS:START/END -->`). CI job `publish` (replaces the old `release` job): push to main -> pre-release `nightly` (deleted and recreated so URLs stay stable); push of a `v*` tag -> normal release; then commits `docs/artifacts.json` and `README.md` with `[skip ci]`. The website shows the JSON as buttons (grouped by platform, with size and file name) and **falls back to fixed "Latest release / All releases" buttons** when the JSON is empty, broken, missing or unreachable (all four cases tested in Chromium). The README keeps a permanent release-page link next to its table, so if the table cannot be updated the release page is the answer (as requested).
+3. New tests `tests/test_artifacts.py`; 27 tests pass.
+
+**Not verified:** the `publish` job itself has never run on GitHub (the `gh release` commands, the commit/push and a protected main branch); I only ran its shell steps and the script on fake files. Packages themselves were **not rebuilt** (see section 2). The sandbox was reset during this stretch and the repo was restored from `potluck-player.zip`; the tests were re-run after restoring.
+
+**One-time setup you must do on GitHub / DNS:** Settings > Pages > branch main, folder `/docs`, custom domain `potluckplayer.mgeek.in`, Enforce HTTPS; DNS `CNAME potluckplayer -> mgeekin.github.io`; make sure Actions may write (Settings > Actions > General > Workflow permissions: read and write). Steps in `developer_tutorial.md` section 15.
 
 ## 1. What this project is
 
@@ -18,13 +31,13 @@ Read first: `AGENTS.md` (repo map), `developer_tutorial.md` (how it works, every
 | **Potluck Audio** and **Potluck Bar** (original compact audio skins; the bar is a slim JetAudio-style strip, 560x58) | working, accent-aware; bar: Play click toggles pause, a click at 75% on the seek line jumps to 75% | screenshots + offscreen run. Not yet in a rebuilt package |
 | Skin switching incl. audio skins, hotkeys in audio mode, starting directly in an audio skin | working | end-to-end offscreen test; zero exceptions at audio-skin startup after the fix below |
 | Settings and hotkeys from the PotPlayer configuration (`settings.json`, extension lists, playlists, `Z`/`Delete`/`Shift+Delete`, add-to-playlist) | working | offscreen run + unit tests (previous handoff sections 3 and 6) |
-| Unit tests | **23 pass**: `QT_QPA_PLATFORM=offscreen pytest tests/test_config.py tests/test_windows_registry.py` | |
+| Unit tests | **27 pass**: `QT_QPA_PLATFORM=offscreen pytest tests/test_config.py tests/test_windows_registry.py` | |
 | Linux AppImage / .deb / .tar.gz | built and install-tested earlier (15/15 each) | **NOT rebuilt since the skin-format code and the latest fixes.** Only a frozen bundle built **before the final bug fix** was run |
 | NixOS | package built and installed by the maintainer earlier (before the `potluck` rename, the uninstall script and `olefile`) | flake/shell/package edited for `olefile`, **syntax-checked only**; `py.olefile` confirmed to exist in nixpkgs-unstable |
 | Windows installer | scripts parse; BCJ2 extraction chain fixed and tested on the real archive (tar and 7-Zip branches) | **never run on Windows**; the `7zr.exe` download branch is untestable here |
 | Linux container build | fixed (`libpython3.X`) | not run (no Docker here) |
 | macOS, CI on GitHub, GPU renderer, Wayland | never verified | |
-| Website `docs/` | built, reviewed in Chromium | GitHub Pages not switched on yet |
+| Website `docs/` | built, reviewed in Chromium; download buttons from `artifacts.json` with release-page fallback tested | Pages and domain not switched on yet |
 
 ## 3. What happened since the previous handoff
 
@@ -72,7 +85,7 @@ Read first: `AGENTS.md` (repo map), `developer_tutorial.md` (how it works, every
 4. **VLC skins2 (`.vlt`)**: gzip'd tar with `theme.xml` (Theme, Bitmap, Window, Layout, Image, Button, Slider; actions like `playlist.play()`). Write a loader into the same `AudioSkin` model once a sample exists.
 5. **Audio mode polish**: no HiDPI scaling, no window position memory, no auto-show of the main window when a video starts, no tooltips; Wayland behaviour of `startSystemMove` and translucent windows is unverified.
 6. Still open from before: `video_window` (1280x638) unused; a "Recent files" menu from the stored history; Preferences for the `settings.json` keys; fullscreen top-bar reveal (PRD 3.1.2); Preferences overhaul (3.1.3); sparse mouse defaults; `playback.resume` only affects saving.
-7. **GitHub**: create the repo, switch Pages on (`/docs`), tag `v0.4.0`, confirm the account name used in `docs/`, `package.nix`, README and `pyproject.toml`. nixpkgs: tag, source hash, numeric GitHub id in `maintainers-entry.nix`, then `developer_tutorial.md` section 11 (`python3Packages.olefile` is already in the draft).
+7. **GitHub**: push this tree, do the one-time setup in section 0, watch the first CI run (it also tests the `publish` job), tag `v0.4.0` for the first stable release. Confirm the personal handle used in `maintainers-entry.nix`. nixpkgs: tag, source hash, numeric GitHub id in `maintainers-entry.nix`, then `developer_tutorial.md` section 11 (`python3Packages.olefile` is already in the draft).
 8. macOS build; GPU (OpenGL) renderer and Wayland verification.
 9. Housekeeping: decide whether to delete `PRD V0.1.md` and `.working.basic.backup/`.
 
@@ -81,7 +94,7 @@ Read first: `AGENTS.md` (repo map), `developer_tutorial.md` (how it works, every
 ```bash
 unzip potluck-player.zip && cd repo        # the zip's root folder is named `repo`
 python3 -m venv .venv && . .venv/bin/activate && pip install -e . pytest pillow
-QT_QPA_PLATFORM=offscreen pytest tests/test_config.py tests/test_windows_registry.py -q      # expect 23 passed (the bar is covered by test_winamp_loader_and_audio_skin_and_vlc_message)
+QT_QPA_PLATFORM=offscreen pytest tests/test_config.py tests/test_windows_registry.py -q      # expect 27 passed (the bar is covered by test_winamp_loader_and_audio_skin_and_vlc_message)
 python tools/inspect_jsk.py SomeSkin.jsk | head                                              # JetAudio gadget list
 # try an audio skin from source (skins folder, or --skin PATH):
 mkdir -p ~/.config/potluck_player/skins && cp Default_Gray_v3.jsk ~/.config/potluck_player/skins/

@@ -38,7 +38,8 @@ potluck_player/           the package
 docs/           static website for GitHub Pages (index.html, assets/style.css, assets/site.js, assets/shots/*.webp); relative paths, no build step
 packaging/      linux/ (AppImage, deb, tarball, freeze, find_libmpv), windows/potluck_player.iss,
                 macos/build.sh, entry.py (PyInstaller entry)
-tools/          inspect_jsk.py (reads JetAudio .jsk skins: OLE2 + MAIN.JSB bitmap bundle + MAIN.JSC script; format documented in its docstring),
+tools/          update_artifacts.py (after each CI build: writes docs/artifacts.json + the README download table from the built files),
+                inspect_jsk.py (reads JetAudio .jsk skins: OLE2 + MAIN.JSB bitmap bundle + MAIN.JSC script; format documented in its docstring),
                 brand.py, make_icons.py, gen_iss.py, gen_wxs.py, regmodel.py (registry model shared by both generators),
                 gen_desktop.py (regenerates packaging/linux/potluck_player.desktop from associations.json; a test checks it),
                 rebrand_skin.py (personal re-colour/re-logo of a third-party .dsf; needs PySide6 + Pillow),

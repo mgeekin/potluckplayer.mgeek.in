@@ -25,8 +25,9 @@ classifiers = [
 dependencies = ["PySide6-Essentials>=6.5", "python-mpv>=1.0", "olefile>=0.46"]
 
 [project.urls]
-Homepage = "https://github.com/prateekrajgautam/potluck-player"
-Issues = "https://github.com/prateekrajgautam/potluck-player/issues"
+Homepage = "https://potluckplayer.mgeek.in/"
+Source = "https://github.com/mgeekin/potluckplayer.mgeek.in"
+Issues = "https://github.com/mgeekin/potluckplayer.mgeek.in/issues"
 
 [project.scripts]
 potluck = "potluck_player.cli:main"

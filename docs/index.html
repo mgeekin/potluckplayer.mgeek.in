@@ -11,10 +11,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Potluck Player: bring your own skin">
 <meta property="og:description" content="A free media player for Linux, Windows and macOS that loads the PotPlayer skins you already love.">
-<meta property="og:image" content="https://prateekrajgautam.github.io/potluck-player/assets/og.png">
-<meta property="og:url" content="https://prateekrajgautam.github.io/potluck-player/">
+<meta property="og:image" content="https://potluckplayer.mgeek.in/assets/og.png">
+<meta property="og:url" content="https://potluckplayer.mgeek.in/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://prateekrajgautam.github.io/potluck-player/">
+<link rel="canonical" href="https://potluckplayer.mgeek.in/">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -25,8 +25,9 @@
   <nav aria-label="Main">
     <a href="#features">Features</a>
     <a href="#screenshots">Screenshots</a>
+    <a href="#download">Download</a>
     <a href="#install">Install</a>
-    <a href="https://github.com/prateekrajgautam/potluck-player">GitHub</a>
+    <a href="https://github.com/mgeekin/potluckplayer.mgeek.in">GitHub</a>
   </nav>
 </header>
 
@@ -35,8 +36,8 @@
   <h1>Bring your own skin.</h1>
   <p class="lead">Potluck Player is a free media player for Linux, Windows and macOS. It plays whatever mpv plays, keeps the PotPlayer keys, and loads the <code>.dsf</code> skins you already have.</p>
   <div class="actions">
-    <a class="btn" href="https://github.com/prateekrajgautam/potluck-player/releases/latest">Download</a>
-    <a class="btn ghost" href="https://github.com/prateekrajgautam/potluck-player">View the source</a>
+    <a class="btn" href="#download">Download</a>
+    <a class="btn ghost" href="https://github.com/mgeekin/potluckplayer.mgeek.in">View the source</a>
   </div>
   <p class="fine">Free software under GPL-3.0-or-later. Alpha: expect rough edges.</p>
 
@@ -102,6 +103,19 @@
   </div>
 </div></section>
 
+<section id="download"><div class="wrap">
+  <h2>Download</h2>
+  <p class="dl-meta" id="dl-meta">Every build is published on the GitHub releases page.</p>
+  <div id="downloads">
+    <!-- Shown as it is when artifacts.json cannot be loaded or is empty; the script replaces it with one button per file. -->
+    <div class="dl-fallback">
+      <a class="btn" href="https://github.com/mgeekin/potluckplayer.mgeek.in/releases/latest">Latest release</a>
+      <a class="btn ghost" href="https://github.com/mgeekin/potluckplayer.mgeek.in/releases">All releases</a>
+    </div>
+  </div>
+  <p class="note">Each file has a SHA-256 checksum on the release page. Prefer a package manager? See <a href="#install">Install</a> for NixOS and Linux packages.</p>
+</div></section>
+
 <section id="install"><div class="wrap">
   <h2>Install</h2>
   <div class="os">
@@ -123,11 +137,11 @@ cd potluck_player-*/ &amp;&amp; ./install.sh</code></pre><button class="copy" ty
       <div class="info"><h3>NixOS and Nix</h3>
       <p class="note">On NixOS you can also set <code>programs.potluck.enable = true;</code> and <code>defaultForMedia = true;</code> with the flake's module for a declarative install.</p></div>
       <div class="code"><pre><code><span class="c"># try it without installing</span>
-nix run github:prateekrajgautam/potluck-player
+nix run github:mgeekin/potluckplayer.mgeek.in
 
 <span class="c"># install, and make it the default player</span>
-git clone https://github.com/prateekrajgautam/potluck-player
-cd potluck-player
+git clone https://github.com/mgeekin/potluckplayer.mgeek.in
+cd potluckplayer.mgeek.in
 ./build-nixos.sh install
 
 <span class="c"># remove it again</span>
@@ -147,7 +161,7 @@ potluck_player-0.4.0-windows-portable.zip</code></pre><button class="copy" type=
     </div>
   </div>
   <div class="status">
-    <p><strong>Where things stand.</strong> The Linux packages and the Nix package are built and tested. The Windows installer is written and checks out on paper, but has not been run on a Windows PC yet, and macOS is not built. Packages are attached to each <a href="https://github.com/prateekrajgautam/potluck-player/releases">GitHub release</a>.</p>
+    <p><strong>Where things stand.</strong> The Linux packages and the Nix package are built and tested. The Windows installer is written and checks out on paper, but has not been run on a Windows PC yet, and macOS is not built. Packages are attached to each <a href="https://github.com/mgeekin/potluckplayer.mgeek.in/releases">GitHub release</a>.</p>
   </div>
 </div></section>
 
@@ -160,7 +174,7 @@ potluck_player-0.4.0-windows-portable.zip</code></pre><button class="copy" type=
 </main>
 
 <footer class="site"><div class="wrap">
-  <p>Copyright 2026 Prateek Raj Gautam, <a href="mailto:prateekrajgautam@gmail.com">prateekrajgautam@gmail.com</a>. Licensed under the <a href="https://github.com/prateekrajgautam/potluck-player/blob/main/LICENSE">GNU General Public License, version 3 or later</a>. Built on mpv, Qt and PySide6; the full list is in <a href="https://github.com/prateekrajgautam/potluck-player/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.</p>
+  <p>Copyright 2026 Prateek Raj Gautam, <a href="mailto:prateekrajgautam@gmail.com">prateekrajgautam@gmail.com</a>. Licensed under the <a href="https://github.com/mgeekin/potluckplayer.mgeek.in/blob/main/LICENSE">GNU General Public License, version 3 or later</a>. Built on mpv, Qt and PySide6; the full list is in <a href="https://github.com/mgeekin/potluckplayer.mgeek.in/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>.</p>
 </div></footer>
 <script src="assets/site.js"></script>
 </body>
