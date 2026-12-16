@@ -93,6 +93,18 @@ function Get-LibMpvAsset {
     $m = [regex]::Match($html, 'href="([^"]*/(mpv-dev-x86_64-\d[^"/]*\.7z))"')
     if ($m.Success) { return @{ name = $m.Groups[2].Value; url = "https://github.com" + $m.Groups[1].Value; tag = $tag } }
   } catch { Write-Host "(release page also failed: $($_.Exception.Message))" }
+  try {
+    # The releases page can be blocked or rendered incompletely while the Atom
+    # feed remains available. Resolve the newest tag from the feed, then use
+    # GitHub's stable release asset URL instead of scraping HTML.
+    $feed = Invoke-RestMethod "https://github.com/$repo/releases.atom"
+    $tag = ([string]$feed.feed.entry[0].link.href).TrimEnd('/').Split('/')[-1]
+    if ($tag) {
+      $assets = Invoke-WebRequest "https://github.com/$repo/releases/expanded_assets/$tag" -UseBasicParsing
+      $m = [regex]::Match($assets.Content, 'href="([^"]*/(mpv-dev-x86_64-\d[^"/]*\.7z))"')
+      if ($m.Success) { return @{ name = $m.Groups[2].Value; url = "https://github.com" + $m.Groups[1].Value; tag = $tag } }
+    }
+  } catch { Write-Host "(release feed fallback also failed: $($_.Exception.Message))" }
   return $null
 }
 
