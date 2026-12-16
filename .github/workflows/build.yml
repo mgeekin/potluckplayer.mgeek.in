@@ -68,7 +68,7 @@ jobs:
         run: |
           # Inno Setup may not be on PATH in the same step it was installed
           $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6;$env:USERPROFILE\.dotnet\tools"
-          .\build-windows.ps1 -Msi
+          .\build-windows.ps1 -Msi -SkipGuiSmoke
       - name: install, associate, uninstall
         shell: pwsh
         run: .\tests\test-installer.ps1 -Msi

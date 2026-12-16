@@ -1392,10 +1392,18 @@ class Player(QWidget):
         ap = QPushButton("Apply selected skin")
         ap.clicked.connect(lambda: skl.currentItem() and self.set_skin_by_name(skl.currentItem().text()))
         def add_skin():
-            f, _ = QFileDialog.getOpenFileName(d, "Add skin", str(Path.home()), "PotPlayer skin (*.dsf)")
+            f, _ = QFileDialog.getOpenFileName(
+                d, "Add skin", str(Path.home()),
+                "Supported skins (*.dsf *.jsk *.wsz);;PotPlayer skins (*.dsf);;JetAudio skins (*.jsk);;Winamp skins (*.wsz);;All files (*)")
             if f:
                 try:
-                    dsfskin.Skin(f)
+                    ext = Path(f).suffix.lower()
+                    if ext == ".dsf":
+                        dsfskin.Skin(f)
+                    elif ext in (".jsk", ".wsz"):
+                        skinformats.load(f)
+                    else:
+                        raise ValueError("unsupported skin format")
                 except Exception as e:
                     QMessageBox.warning(d, "Skin", f"Not a usable skin: {e}"); return
                 dest = self.cfg.dir / "skins"; dest.mkdir(parents=True, exist_ok=True)

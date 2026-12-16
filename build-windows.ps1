@@ -13,6 +13,7 @@
 .PARAMETER Msi            Also build an .msi (needs the WiX tool: `winget install Microsoft.DotNet.SDK.8`, then `dotnet tool install --global wix`).
                   Without this switch the MSI is built automatically when `wix` is installed; -NoMsi never builds it.
 .PARAMETER Refreeze       Rebuild the PyInstaller bundle even if dist\potluck already exists.
+.PARAMETER SkipGuiSmoke  Skip the interactive window-start check (useful on headless CI agents).
 
 .EXAMPLE
   .\build-windows.ps1
@@ -24,7 +25,8 @@ param(
   [switch]$SkipInstaller,
   [switch]$Msi,
   [switch]$NoMsi,
-  [switch]$Refreeze
+  [switch]$Refreeze,
+  [switch]$SkipGuiSmoke
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"      # progress bars make Invoke-WebRequest very slow in PowerShell 5.1
@@ -196,13 +198,17 @@ $p = Start-Process $exe -ArgumentList "--self-test" -Wait -PassThru
 if (Test-Path $selftest) { Get-Content $selftest }
 if ($p.ExitCode -ne 0) { Die "self-test failed: Qt or libmpv did not load (see lines above)" }
 Write-Host "PASS  Qt and libmpv load from the bundle"
-$env:POTLUCK_PLAYER_NO_PROMPT = "1"
-$gui = Start-Process $exe -PassThru
-Start-Sleep -Seconds 6
-if ($gui.HasExited) { Die "the program exited by itself within 6 seconds (exit code $($gui.ExitCode))" }
-Stop-Process -Id $gui.Id -Force
-Write-Host "PASS  the window starts and stays open"
-Remove-Item Env:\POTLUCK_PLAYER_NO_PROMPT
+if ($SkipGuiSmoke) {
+  Write-Host "SKIP  interactive window smoke test (-SkipGuiSmoke; no desktop session required)" -ForegroundColor Yellow
+} else {
+  $env:POTLUCK_PLAYER_NO_PROMPT = "1"
+  $gui = Start-Process $exe -PassThru
+  Start-Sleep -Seconds 6
+  if ($gui.HasExited) { Die "the program exited by itself within 6 seconds (exit code $($gui.ExitCode))" }
+  Stop-Process -Id $gui.Id -Force
+  Write-Host "PASS  the window starts and stays open"
+  Remove-Item Env:\POTLUCK_PLAYER_NO_PROMPT
+}
 
 # ---------------------------------------------------------------- [5/6] portable zip
 Say "[5/6] Portable zip"
