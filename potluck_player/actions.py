@@ -52,6 +52,7 @@ _g("Files and playlist", [
     ("playlist_save", [], "Save playlist (.m3u8)"), ("playlist_load", [], "Load playlist")])
 _g("Window", [
     ("toggle_fullscreen", [], "Fullscreen"), ("leave_fullscreen", [], "Leave fullscreen"),
+    ("window_size", ["number"], "Window size (0.5x, 1x, 1.5x, 2x, minimum or maximum)"),
     ("toggle_slim", [], "Slim (audio) mode"), ("toggle_chrome", [], "Skin on/off"),
     ("toggle_on_top", [], "Always on top"), ("minimize", [], "Minimize"), ("maximize", [], "Maximize"),
     ("restore", [], "Restore"), ("cycle_page", [], "Cycle the bar's info page"), ("quit", [], "Quit")])

@@ -2,10 +2,6 @@
  "schema": 1,
  "bindings": [
   {
-   "gesture": "click",
-   "action": "toggle_pause"
-  },
-  {
    "gesture": "double",
    "action": "toggle_fullscreen"
   },

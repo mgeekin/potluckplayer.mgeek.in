@@ -512,6 +512,60 @@
    ]
   },
   {
+   "action": "window_size",
+   "args": [
+    0
+   ],
+   "keys": [
+    "`"
+   ]
+  },
+  {
+   "action": "window_size",
+   "args": [
+    0.5
+   ],
+   "keys": [
+    "1"
+   ]
+  },
+  {
+   "action": "window_size",
+   "args": [
+    1
+   ],
+   "keys": [
+    "2"
+   ]
+  },
+  {
+   "action": "window_size",
+   "args": [
+    1.5
+   ],
+   "keys": [
+    "3"
+   ]
+  },
+  {
+   "action": "window_size",
+   "args": [
+    2
+   ],
+   "keys": [
+    "4"
+   ]
+  },
+  {
+   "action": "window_size",
+   "args": [
+    -1
+   ],
+   "keys": [
+    "5"
+   ]
+  },
+  {
    "action": "equalizer",
    "keys": [
     "F7"

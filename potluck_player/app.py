@@ -1195,9 +1195,48 @@ class Player(QWidget):
     def a_colour(self, d): self._adjust("hue", d, "Hue")
 
     def a_image_reset(self):
-        for p in ("brightness", "contrast", "saturation", "gamma", "hue"):
-            setattr(self.mpv, p, 0)
-        self.osd("Picture reset")
+        props = ("brightness", "contrast", "saturation", "gamma", "hue")
+        current = {p: int(getattr(self.mpv, p) or 0) for p in props}
+        saved = getattr(self, "_last_picture_adjustments", None)
+        if any(current.values()):
+            self._last_picture_adjustments = current
+            target = {p: 0 for p in props}
+            msg = "Color controls disabled"
+        elif saved and any(saved.values()):
+            target = saved
+            self._last_picture_adjustments = None
+            msg = "Color controls restored"
+        else:
+            target = {p: 0 for p in props}
+            msg = "Picture reset"
+        for p in props:
+            setattr(self.mpv, p, target[p])
+        self.osd(msg)
+
+    def a_window_size(self, scale):
+        """Set the window to a PotPlayer-style multiple of the video output size."""
+        scale = float(scale)
+        if scale == 0:
+            self.setMinimumSize(0, 0)
+            self.adjustSize()
+            self.osd("Minimum window size")
+            return
+        if scale < 0:
+            self.showMaximized()
+            self.osd("Maximum window size")
+            return
+        params = getattr(self.mpv, "video_params", None) or {}
+        if isinstance(params, dict):
+            vw, vh = params.get("w"), params.get("h")
+        else:
+            vw, vh = None, None
+        if not vw or not vh:
+            vw, vh = self.view.width(), self.view.height()
+        vw, vh = max(160, int(vw * scale)), max(90, int(vh * scale))
+        extra_w = max(0, self.width() - self.view.width())
+        extra_h = max(0, self.height() - self.view.height())
+        self.resize(vw + extra_w, vh + extra_h)
+        self.osd(f"Window size {scale:g}x")
 
     def a_mirror(self):
         self.mpv.command("vf", "toggle", "@mirror:hflip"); self.osd("Mirror")
